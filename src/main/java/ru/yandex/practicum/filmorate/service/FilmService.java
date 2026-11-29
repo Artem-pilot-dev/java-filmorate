@@ -104,8 +104,8 @@ public class FilmService {
         Comparator<Film> byLikes = Comparator.comparingInt(film -> film.getLikes().size());
         return filmStorage.getAllFilms().stream()
                 .sorted(byLikes.reversed()).map(FilmMapper::toFilmResponseDto)
-                .limit(count).
-                toList();
+                .limit(count)
+                .toList();
 
     }
 

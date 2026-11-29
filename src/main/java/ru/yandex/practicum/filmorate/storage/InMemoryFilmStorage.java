@@ -52,12 +52,12 @@ public class InMemoryFilmStorage implements FilmStorage {
     }
 
     @Override
-    public boolean addLike(Long filmId,Long userId){
+    public boolean addLike(Long filmId, Long userId) {
         return getFilmById(filmId).getLikes().add(userId);
     }
 
     @Override
-    public boolean removeLike(Long filmId, Long userId){
+    public boolean removeLike(Long filmId, Long userId) {
         return getFilmById(filmId).getLikes().remove(userId);
     }
 

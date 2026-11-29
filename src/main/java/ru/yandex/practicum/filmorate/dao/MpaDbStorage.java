@@ -13,24 +13,25 @@ public class MpaDbStorage {
     private static final MpaRowMapper MPA_ROW_MAPPER = new MpaRowMapper();
     private final JdbcTemplate jdbc;
 
-    public MpaDbStorage(JdbcTemplate jdbc){
+    public MpaDbStorage(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
-    public List<Mpa> getAllMpa(){
+
+    public List<Mpa> getAllMpa() {
         String sql = """
                 SELECT id,code
                 FROM ratings
                 ORDER BY id
                 """;
-        return jdbc.query(sql,MPA_ROW_MAPPER);
+        return jdbc.query(sql, MPA_ROW_MAPPER);
     }
 
-    public Mpa getMpaById(Integer id){
+    public Mpa getMpaById(Integer id) {
         String sql = """
                 SELECT id,code
                  FROM ratings
                  WHERE id = ?""";
-        return jdbc.query(sql,MPA_ROW_MAPPER,id)
+        return jdbc.query(sql, MPA_ROW_MAPPER, id)
                 .stream().findFirst()
                 .orElseThrow(() -> new NotFoundException("Code с ID " + id + " не найден"));
     }

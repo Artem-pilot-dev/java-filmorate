@@ -13,21 +13,21 @@ import java.util.List;
 public class MpaService {
     private final MpaDbStorage mpaDBS;
 
-    public MpaService(MpaDbStorage mpaDBS){
+    public MpaService(MpaDbStorage mpaDBS) {
         this.mpaDBS = mpaDBS;
     }
 
-    public List<MpaResponseDto> getAllMpa(){
+    public List<MpaResponseDto> getAllMpa() {
         log.debug("Запрошен список рейтингов MPA");
         return mpaDBS.getAllMpa().stream().map(this::toResponseDto).toList();
     }
 
-    public MpaResponseDto getMpaById(Integer id){
+    public MpaResponseDto getMpaById(Integer id) {
         log.debug("Запрошен рейтинг MPA id={}", id);
         return toResponseDto(mpaDBS.getMpaById(id));
     }
 
-    private MpaResponseDto toResponseDto(Mpa mpa){
-        return new MpaResponseDto(mpa.getId(),mpa.getName());
+    private MpaResponseDto toResponseDto(Mpa mpa) {
+        return new MpaResponseDto(mpa.getId(), mpa.getName());
     }
 }

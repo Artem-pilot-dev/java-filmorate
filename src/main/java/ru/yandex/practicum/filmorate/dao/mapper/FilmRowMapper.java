@@ -18,8 +18,8 @@ public class FilmRowMapper implements RowMapper<Film> {
         film.setReleaseDate(rs.getObject("release_date", LocalDate.class));
         film.setDuration(rs.getInt("duration"));
         film.setId(rs.getLong("id"));
-        Integer ratingId = rs.getObject("rating_id",Integer.class);
-        if(ratingId != null){
+        Integer ratingId = rs.getObject("rating_id", Integer.class);
+        if (ratingId != null) {
             Mpa mpa = new Mpa();
             mpa.setId(ratingId);
             mpa.setName(rs.getString("rating_code"));

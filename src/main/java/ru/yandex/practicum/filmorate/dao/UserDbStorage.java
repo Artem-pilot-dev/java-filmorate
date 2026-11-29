@@ -71,9 +71,9 @@ public class UserDbStorage implements UserStorage {
                 ORDER BY id
                 """;
 
-        List<User> Users = jdbc.query(sql, USER_ROW_MAPPER);
-        loadFriends(Users);
-        return Users;
+        List<User> users = jdbc.query(sql, USER_ROW_MAPPER);
+        loadFriends(users);
+        return users;
     }
 
     @Override

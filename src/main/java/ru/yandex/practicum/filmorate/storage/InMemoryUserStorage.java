@@ -52,14 +52,14 @@ public class InMemoryUserStorage implements UserStorage {
     }
 
     @Override
-    public void addFriend(Long userId, Long friendId){
+    public void addFriend(Long userId, Long friendId) {
         User user = getUserById(userId);
         getUserById(friendId);
         user.getFriends().add(friendId);
     }
 
     @Override
-    public void removeFriend(Long userId, Long friendId){
+    public void removeFriend(Long userId, Long friendId) {
         User user = getUserById(userId);
         getUserById(friendId);
         user.getFriends().remove(friendId);
