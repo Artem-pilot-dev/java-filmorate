@@ -19,12 +19,14 @@ public class ErrorHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ErrorResponse> handleValidation(ValidationException e) {
+        log.warn("Ошибка валидации: {}", e.getMessage());
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse("Ошибка входных данных.", e.getMessage()));
     }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException e) {
+        log.warn("Ресурс не найден: {}", e.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse("Ресурс отсутствует", e.getMessage()));
     }
@@ -40,6 +42,7 @@ public class ErrorHandler extends ResponseEntityExceptionHandler {
                 .stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining("; "));
+        log.warn("Ошибка проверки входных данных: {}", description);
         ErrorResponse response = new ErrorResponse("Ошибка входных данных.", description);
         return handleExceptionInternal(e, response, headers, status, request);
     }

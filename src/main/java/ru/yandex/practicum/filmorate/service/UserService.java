@@ -2,6 +2,7 @@ package ru.yandex.practicum.filmorate.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.dto.UserRequestDto;
 import ru.yandex.practicum.filmorate.dto.UserResponseDto;
@@ -17,8 +18,7 @@ import java.util.List;
 public class UserService {
     private final UserStorage userStorage;
 
-    @Autowired
-    public UserService(UserStorage userStorage) {
+    public UserService(@Qualifier("userDbStorage")UserStorage userStorage) {
         this.userStorage = userStorage;
     }
 
@@ -41,44 +41,48 @@ public class UserService {
     }
 
     public UserResponseDto getUserById(Long userId) {
+        log.debug("Запрошен пользователь id={}", userId);
         User user = userStorage.getUserById(userId);
         return UserMapper.toResponseDto(user);
     }
 
     public List<UserResponseDto> getAllUsers() {
+        log.debug("Запрошен список всех пользователей");
         List<User> listOfUsers = userStorage.getAllUsers();
-        return listOfUsers.stream().map(user -> UserMapper.toResponseDto(user)).toList();
-    }
-
-    public UserResponseDto addFriend(Long userId, Long friendId) {
-        User user = getStoredUserById(userId);
-        User friend = getStoredUserById(friendId);
-        user.getFriends().add(friend.getId());
-        friend.getFriends().add(user.getId());
-        return UserMapper.toResponseDto(user);
-    }
-
-    public UserResponseDto removeFriend(Long userId, Long friendId) {
-        User user = getStoredUserById(userId);
-        User friend = getStoredUserById(friendId);
-        user.getFriends().remove(friend.getId());
-        friend.getFriends().remove(user.getId());
-        return UserMapper.toResponseDto(user);
+        return listOfUsers.stream().map(UserMapper::toResponseDto).toList();
     }
 
     public List<UserResponseDto> getFriends(Long userId) {
+        log.debug("Запрошен список друзей пользователя id={}", userId);
         return getStoredUserById(userId).getFriends().stream()
                 .map(id -> UserMapper.toResponseDto(getStoredUserById(id)))
                 .toList();
     }
 
     public List<UserResponseDto> getCommonFriends(Long userId, Long otherId) {
+        log.debug("Запрошены общие друзья пользователей {} и {}", userId, otherId);
         User user = getStoredUserById(userId);
         User otherUser = getStoredUserById(otherId);
         return user.getFriends().stream()
                 .filter(id -> otherUser.getFriends().contains(id))
                 .map(id -> UserMapper.toResponseDto(getStoredUserById(id)))
                 .toList();
+    }
+
+    public UserResponseDto addFriend(Long userId, Long friendId) {
+        getStoredUserById(userId);
+        getStoredUserById(friendId);
+        userStorage.addFriend(userId, friendId);
+        log.info("Запрос на добавление друга выполнен: userId={}, friendId={}", userId, friendId);
+        return UserMapper.toResponseDto(getStoredUserById(userId));
+    }
+
+    public UserResponseDto removeFriend(Long userId, Long friendId) {
+        getStoredUserById(userId);
+        getStoredUserById(friendId);
+        userStorage.removeFriend(userId, friendId);
+        log.info("Запрос на удаление друга выполнен: userId={}, friendId={}", userId, friendId);
+        return UserMapper.toResponseDto(getStoredUserById(userId));
     }
 
 

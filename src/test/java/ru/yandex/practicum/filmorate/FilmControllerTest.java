@@ -5,7 +5,10 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.filmorate.controller.FilmController;
+import ru.yandex.practicum.filmorate.dao.GenreDbStorage;
+import ru.yandex.practicum.filmorate.dao.MpaDbStorage;
 import ru.yandex.practicum.filmorate.dto.FilmRequestDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.service.FilmService;
@@ -25,7 +28,10 @@ public class FilmControllerTest {
 
     @BeforeEach
     public void createControllerAndFilm() {
-        controller = new FilmController(new FilmService(new InMemoryFilmStorage(), new InMemoryUserStorage()));
+        controller = new FilmController(new FilmService(new InMemoryFilmStorage(),
+                new InMemoryUserStorage(),
+                new GenreDbStorage(new JdbcTemplate()),
+                new MpaDbStorage(new JdbcTemplate())));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dto = new FilmRequestDto();
         dto.setName("Tiger");

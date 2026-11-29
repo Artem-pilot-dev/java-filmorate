@@ -16,4 +16,8 @@ public interface FilmStorage {
 
     void deleteFilm(Long filmId);
 
+    boolean addLike(Long filmId, Long userId);
+
+    boolean removeLike(Long filmId, Long userId);
+
 }
