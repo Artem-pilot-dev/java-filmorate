@@ -1,0 +1,200 @@
+package ru.yandex.practicum.filmorate.dao;
+
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import ru.yandex.practicum.filmorate.dao.mapper.FilmRowMapper;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
+import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.Genre;
+import ru.yandex.practicum.filmorate.storage.FilmStorage;
+
+import java.sql.PreparedStatement;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Repository
+public class FilmDbStorage implements FilmStorage {
+    private static final FilmRowMapper FILM_ROW_MAPPER = new FilmRowMapper();
+    private final JdbcTemplate jdbc;
+
+    public FilmDbStorage(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Transactional
+    @Override
+    public Film addFilm(Film film) {
+        String sql = """
+                INSERT INTO films (name, description, release_date, duration,rating_id)
+                VALUES(?,?,?,?,?)""";
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbc.update(connection -> {
+            PreparedStatement statement = connection.prepareStatement(sql, new String[]{"ID"});
+            statement.setString(1, film.getName());
+            statement.setString(2, film.getDescription());
+            statement.setObject(3, film.getReleaseDate());
+            statement.setInt(4, film.getDuration());
+            statement.setObject(5, film.getMpa() == null ? null : film.getMpa().getId());
+            return statement;
+        }, keyHolder);
+        Number id = keyHolder.getKey();
+        if (id == null) {
+            throw new IllegalStateException("База данных не вернула ID фильма");
+        }
+        film.setId(id.longValue());
+        saveFilmGenres(film);
+        return getFilmById(film.getId());
+    }
+
+    @Override
+    public Film getFilmById(Long id) {
+        String sql = """
+                SELECT f.id, f.name, f.description,f.release_date, f.duration,
+                f.rating_id, r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id=r.id
+                WHERE f.id = ?""";
+        Film film = jdbc.query(sql, FILM_ROW_MAPPER, id)
+                .stream().findFirst()
+                .orElseThrow(() -> new NotFoundException("Фильм с ID " + id + " не найден"));
+        loadGenres(List.of(film));
+        loadLikes(List.of(film));
+        return film;
+    }
+
+    @Override
+    public List<Film> getAllFilms() {
+        String sql = """
+                SELECT f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id=r.id
+                ORDER BY f.id""";
+        List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER);
+        loadGenres(films);
+        loadLikes(films);
+        return films;
+    }
+
+    @Transactional
+    @Override
+    public Film updateFilm(Film film) {
+        if (film.getId() == null) {
+            throw new ValidationException("ID фильма не указан");
+        }
+        String sql = """
+                UPDATE films
+                SET name = ?,description = ?, release_date = ?,duration = ?, rating_id = ?
+                WHERE id = ?""";
+
+        int updateRow = jdbc.update(sql,
+                film.getName(),
+                film.getDescription(),
+                film.getReleaseDate(),
+                film.getDuration(),
+                film.getMpa() == null ? null : film.getMpa().getId(),
+                film.getId());
+
+        if (updateRow == 0) {
+            throw new NotFoundException("Фильм с ID " + film.getId() + " не найден");
+        }
+        jdbc.update("DELETE FROM film_genres WHERE id_film = ?", film.getId());
+        saveFilmGenres(film);
+
+        return getFilmById(film.getId());
+    }
+
+    @Override
+    public void deleteFilm(Long id) {
+        String sql = """
+                DELETE FROM films
+                WHERE id = ?""";
+        int deleteRow = jdbc.update(sql, id);
+        if (deleteRow == 0) {
+            throw new NotFoundException("Фильм с ID " + id + " не найден");
+        }
+    }
+
+    @Override
+    public boolean addLike(Long filmId, Long userId) {
+        String sql = """
+                INSERT INTO film_likes
+                VALUES(?, ?)""";
+        try {
+            return jdbc.update(sql, filmId, userId) > 0;
+        } catch (DuplicateKeyException e) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean removeLike(Long filmId, Long userId) {
+        String sql = """
+                DELETE FROM film_likes
+                WHERE id_film = ? AND id_user = ?""";
+        return jdbc.update(sql, filmId, userId) > 0;
+    }
+
+    private void saveFilmGenres(Film film) {
+        if (film.getGenres() == null) {
+            return;
+        }
+        String sql = """
+                INSERT INTO film_genres(id_film, id_genre)
+                VALUES(?, ?)""";
+        for (Genre genre : film.getGenres()) {
+            jdbc.update(sql, film.getId(), genre.getId());
+        }
+    }
+
+    private void loadGenres(List<Film> films) {
+        if (films.isEmpty()) {
+            return;
+        }
+        Map<Long, Film> filmsById = new HashMap<>();
+        for (Film film : films) {
+            filmsById.put(film.getId(), film);
+        }
+        String placeholders = String.join(",", Collections.nCopies(filmsById.size(), "?"));
+        String sql = """
+                SELECT fg.id_film, g.id, g.name
+                FROM film_genres AS fg
+                JOIN genre g ON fg.id_genre=g.id
+                WHERE fg.id_film IN (%s)
+                ORDER BY fg.id_film,g.id""".formatted(placeholders);
+        jdbc.query(sql, rs -> {
+            Genre genre = new Genre();
+            genre.setId(rs.getInt("id"));
+            genre.setName(rs.getString("name"));
+            Film film = filmsById.get(rs.getLong("id_film"));
+            film.getGenres().add(genre);
+        }, filmsById.keySet().toArray());
+    }
+
+    private void loadLikes(List<Film> films) {
+        if (films.isEmpty()) {
+            return;
+        }
+        Map<Long, Film> filmsById = new HashMap<>();
+        for (Film film : films) {
+            filmsById.put(film.getId(), film);
+        }
+        String placeholders = String.join(",", Collections.nCopies(filmsById.size(), "?"));
+        String sql = """
+                SELECT id_film, id_user
+                FROM film_likes
+                WHERE id_film IN (%s)"""
+                .formatted(placeholders);
+        jdbc.query(sql, rs -> {
+            Film film = filmsById.get(rs.getLong("id_film"));
+            film.getLikes().add(rs.getLong("id_user"));
+        }, filmsById.keySet().toArray());
+    }
+}
