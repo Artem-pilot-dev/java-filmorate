@@ -59,43 +59,45 @@ public class FilmDbStorageTest {
         user.setBirthday(LocalDate.of(1995, 1, 1));
         return userStorage.createUser(user);
     }
+
     @Test
-    void createsFilmAndLoadsRatingAndGenres(){
+    void createsFilmAndLoadsRatingAndGenres() {
         Film saved = saveFilm("Film");
         assertNotNull(saved.getId());
         assertTrue(saved.getId() > 0);
         Film found = filmStorage.getFilmById(saved.getId());
-        assertEquals(saved,found);
-        assertEquals(saved.getId(),found.getId());
-        assertEquals("Film",found.getName());
+        assertEquals(saved, found);
+        assertEquals(saved.getId(), found.getId());
+        assertEquals("Film", found.getName());
         assertEquals("PG-13", found.getMpa().getName());
-        assertEquals(List.of(1,3),found.getGenres().stream().map(Genre::getId).toList());
+        assertEquals(List.of(1, 3), found.getGenres().stream().map(Genre::getId).toList());
     }
 
     @Test
-    void returnsAllFilms(){
+    void returnsAllFilms() {
         Film first = saveFilm("First");
         Film second = saveFilm("Second");
-        assertEquals(List.of(first,second),filmStorage.getAllFilms());
+        assertEquals(List.of(first, second), filmStorage.getAllFilms());
     }
+
     @Test
-    void updatesFilmAndPreservesLikes(){
+    void updatesFilmAndPreservesLikes() {
         Film first = saveFilm("First");
         Film second = saveFilm("Second");
         User user = saveUser();
-        filmStorage.addLike(first.getId(),user.getId());
+        filmStorage.addLike(first.getId(), user.getId());
         first.setName("Updated");
         first.setDuration(120);
         first.getMpa().setId(4);
         first.setGenres(List.of(genre(2)));
         filmStorage.updateFilm(first);
         Film found = filmStorage.getFilmById(first.getId());
-        assertEquals("Updated",found.getName());
-        assertEquals(120,found.getDuration());
-        assertEquals("R",found.getMpa().getName());
-        assertEquals(List.of(2),found.getGenres().stream().map(Genre::getId).toList());
-        assertEquals(Set.of(user.getId()),found.getLikes());
-        assertEquals(second,filmStorage.getFilmById(second.getId()));
+        assertEquals("Updated", found.getName());
+        assertEquals(120, found.getDuration());
+        assertEquals("R", found.getMpa().getName());
+        assertEquals(List.of(2), found.getGenres().stream().map(Genre::getId).toList());
+        assertEquals(Set.of(user.getId()), found.getLikes());
+        assertEquals(second, filmStorage.getFilmById(second.getId()));
     }
 
     @Test
@@ -104,22 +106,22 @@ public class FilmDbStorageTest {
         Film second = saveFilm("Second");
         filmStorage.deleteFilm(first.getId());
         assertThrows(NotFoundException.class, () -> filmStorage.getFilmById(first.getId()));
-        assertEquals(List.of(second),filmStorage.getAllFilms());
+        assertEquals(List.of(second), filmStorage.getAllFilms());
     }
 
     @Test
-   void rejectsUnknownFilm(){
-        assertThrows(NotFoundException.class,()->filmStorage.getFilmById(999L));
+    void rejectsUnknownFilm() {
+        assertThrows(NotFoundException.class, () -> filmStorage.getFilmById(999L));
     }
 
     @Test
-    void addsLikeWithoutDuplicates(){
+    void addsLikeWithoutDuplicates() {
         Film first = saveFilm("First");
         User user = saveUser();
-        assertTrue(filmStorage.addLike(first.getId(),user.getId()));
-        assertFalse(filmStorage.addLike(first.getId(),user.getId()));
-        assertEquals(Set.of(user.getId()),filmStorage.getFilmById(first.getId()).getLikes());
-        assertEquals(Set.of(user.getId()),filmStorage.getAllFilms().getFirst().getLikes());
+        assertTrue(filmStorage.addLike(first.getId(), user.getId()));
+        assertFalse(filmStorage.addLike(first.getId(), user.getId()));
+        assertEquals(Set.of(user.getId()), filmStorage.getFilmById(first.getId()).getLikes());
+        assertEquals(Set.of(user.getId()), filmStorage.getAllFilms().getFirst().getLikes());
     }
 
     @Test
