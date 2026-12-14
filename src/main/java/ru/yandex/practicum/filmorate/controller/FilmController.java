@@ -32,6 +32,7 @@ public class FilmController {
 
     @GetMapping
     public ResponseEntity<List<FilmResponseDto>> getAllFilms() {
+
         return ResponseEntity.ok(filmService.getAllFilms());
     }
 

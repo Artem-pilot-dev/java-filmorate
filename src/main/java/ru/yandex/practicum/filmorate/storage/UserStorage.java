@@ -15,4 +15,8 @@ public interface UserStorage {
     User updateUser(User user);
 
     void deleteUser(Long userId);
+
+    void addFriend(Long userId, Long friendId);
+
+    void removeFriend(Long userId, Long friendId);
 }

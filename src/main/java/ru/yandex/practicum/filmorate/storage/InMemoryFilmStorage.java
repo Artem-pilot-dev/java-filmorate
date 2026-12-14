@@ -51,6 +51,16 @@ public class InMemoryFilmStorage implements FilmStorage {
         films.remove(filmId);
     }
 
+    @Override
+    public boolean addLike(Long filmId, Long userId) {
+        return getFilmById(filmId).getLikes().add(userId);
+    }
+
+    @Override
+    public boolean removeLike(Long filmId, Long userId) {
+        return getFilmById(filmId).getLikes().remove(userId);
+    }
+
     private long getNextId() {
         long currentMaxId = films.keySet()
                 .stream()

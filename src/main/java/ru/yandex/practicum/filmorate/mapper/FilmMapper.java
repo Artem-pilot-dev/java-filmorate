@@ -2,6 +2,8 @@ package ru.yandex.practicum.filmorate.mapper;
 
 import ru.yandex.practicum.filmorate.dto.FilmRequestDto;
 import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
+import ru.yandex.practicum.filmorate.dto.GenreResponseDto;
+import ru.yandex.practicum.filmorate.dto.MpaResponseDto;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.HashSet;
@@ -29,6 +31,13 @@ public class FilmMapper {
         dto.setReleaseDate(film.getReleaseDate());
         dto.setDuration(film.getDuration());
         dto.setLikes(new HashSet<>(film.getLikes()));
+        if (film.getMpa() != null) {
+            dto.setMpa(new MpaResponseDto(film.getMpa().getId(), film.getMpa().getName()));
+        }
+        if (film.getGenres() != null) {
+            dto.setGenres(film.getGenres().stream()
+                    .map(genre -> new GenreResponseDto(genre.getId(), genre.getName())).toList());
+        }
         return dto;
     }
 }
