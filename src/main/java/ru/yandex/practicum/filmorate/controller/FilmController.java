@@ -62,4 +62,10 @@ public class FilmController {
     public ResponseEntity<List<FilmResponseDto>> getPopularFilms(@RequestParam(defaultValue = "10") int count) {
         return ResponseEntity.ok(filmService.getPopularFilms(count));
     }
+
+    @GetMapping("/common")
+    public ResponseEntity<List<FilmResponseDto>> getCommonFilms(@RequestParam Long userId,
+                                                                @RequestParam Long friendId) {
+        return ResponseEntity.ok(filmService.getCommonFilms(userId, friendId));
+    }
 }
