@@ -38,11 +38,11 @@ public class EventDbStorage implements EventStorage {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(sql, new String[]{"ID"});
-            statement.setLong(1, event.getId_user());
-            statement.setLong(2, event.getId_entity());
-            statement.setString(3, event.getEvent_type().name());
+            statement.setLong(1, event.getIdUser());
+            statement.setLong(2, event.getIdEntity());
+            statement.setString(3, event.getEventType().name());
             statement.setString(4, event.getOperation().name());
-            statement.setObject(5, event.getEvent_time());
+            statement.setObject(5, event.getEventTime());
             return statement;
         }, keyHolder);
         Number key = keyHolder.getKey();

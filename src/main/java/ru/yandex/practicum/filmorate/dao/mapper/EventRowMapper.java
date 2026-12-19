@@ -14,11 +14,11 @@ public class EventRowMapper implements RowMapper<Event> {
     public Event mapRow(ResultSet rs, int rowNum) throws SQLException {
         Event event = new Event();
         event.setId(rs.getLong("id"));
-        event.setId_user(rs.getLong("id_user"));
-        event.setId_entity(rs.getLong("id_entity"));
-        event.setEvent_type(EventType.valueOf(rs.getString("event_type")));
+        event.setIdUser(rs.getLong("id_user"));
+        event.setIdEntity(rs.getLong("id_entity"));
+        event.setEventType(EventType.valueOf(rs.getString("event_type")));
         event.setOperation(EventOperation.valueOf(rs.getString("operation")));
-        event.setEvent_time(rs.getObject("event_time", LocalDateTime.class));
+        event.setEventTime(rs.getObject("event_time", LocalDateTime.class));
         return event;
     }
 }

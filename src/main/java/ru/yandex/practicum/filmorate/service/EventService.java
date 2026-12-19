@@ -22,11 +22,11 @@ public class EventService {
 
     public void addEvent(Long userId, Long entityId, EventType eventType, EventOperation operation) {
         Event event = new Event();
-        event.setId_user(userId);
-        event.setId_entity(entityId);
-        event.setEvent_type(eventType);
+        event.setIdUser(userId);
+        event.setIdEntity(entityId);
+        event.setEventType(eventType);
         event.setOperation(operation);
-        event.setEvent_time(LocalDateTime.now());
+        event.setEventTime(LocalDateTime.now());
         eventStorage.addFeed(event);
     }
 }
