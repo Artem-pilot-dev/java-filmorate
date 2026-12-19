@@ -5,7 +5,6 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dto.LikeStatusDto;
 import ru.yandex.practicum.filmorate.dto.ReviewRequestDto;
 import ru.yandex.practicum.filmorate.dto.ReviewResponseDto;
-import ru.yandex.practicum.filmorate.dto.ReviewUpdateDto;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.mapper.ReviewMapper;
 import ru.yandex.practicum.filmorate.model.Review;
