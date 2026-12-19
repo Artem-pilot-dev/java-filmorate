@@ -57,11 +57,11 @@ public class ReviewDbStorage implements ReviewStorage {
 
     @Override
     public Review updateReview(Review review) {
-        String sql = "UPDATE reviews SET content = ?, is_positive = ? WHERE id = ?";
+        String sql = "UPDATE reviews SET content = ?, is_positive = ?, useful = ? WHERE id = ?";
         if (review.getId() == null) {
             throw new ValidationException("ID пользователя не указан");
         }
-        int rows = jdbc.update(sql, review.getContent(), review.getIsPositive(), review.getId());
+        int rows = jdbc.update(sql, review.getContent(), review.getIsPositive(), review.getUseful(), review.getId());
         if (rows == 0) {
             throw new NotFoundException("Отзыв с ID " + review.getId() + " не найден");
         }

@@ -39,8 +39,10 @@ public class ReviewService {
     }
 
     public ReviewResponseDto updateReview(ReviewRequestDto dto) {
-        Review newReview = ReviewMapper.toReview(dto);
-        Review updated = reviewStorage.updateReview(newReview);
+        Review existingReview = reviewStorage.getReviewById(dto.getReviewId());
+        existingReview.setContent(dto.getContent());
+        existingReview.setIsPositive(dto.getIsPositive());
+        Review updated = reviewStorage.updateReview(existingReview);
         return ReviewMapper.toResponseDto(updated);
     }
 

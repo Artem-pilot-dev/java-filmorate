@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.dto.LikeStatusDto;
 import ru.yandex.practicum.filmorate.dto.ReviewRequestDto;
 import ru.yandex.practicum.filmorate.dto.ReviewResponseDto;
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.mapper.ReviewMapper;
 import ru.yandex.practicum.filmorate.model.Review;
 import ru.yandex.practicum.filmorate.service.ReviewService;
@@ -24,8 +23,6 @@ public class ReviewController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ReviewResponseDto> getReview(@PathVariable Long id) {
-        if (id == null)
-            throw new NotFoundException("Пользователь с id=" + id + " не найден");
         return ResponseEntity.ok(reviewService.getReviewById(id));
     }
 

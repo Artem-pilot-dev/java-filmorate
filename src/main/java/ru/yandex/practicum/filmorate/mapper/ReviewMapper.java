@@ -13,7 +13,6 @@ public class ReviewMapper {
         review.setFilmId(dto.getFilmId());
         review.setContent(dto.getContent());
         review.setIsPositive(dto.getIsPositive());
-        review.setUseful(0);
         return review;
     }
 
