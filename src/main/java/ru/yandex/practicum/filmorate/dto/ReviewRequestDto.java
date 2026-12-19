@@ -7,7 +7,7 @@ import lombok.Data;
 
 @Data
 public class ReviewRequestDto {
-    private Long id;
+    private Long reviewId;
     @NotNull
     private Long userId;
     @NotNull

@@ -8,7 +8,7 @@ import ru.yandex.practicum.filmorate.model.Review;
 public class ReviewMapper {
     public static Review toReview(ReviewRequestDto dto) {
         Review review = new Review();
-        review.setId(dto.getId());
+        review.setId(dto.getReviewId());
         review.setUserId(dto.getUserId());
         review.setFilmId(dto.getFilmId());
         review.setContent(dto.getContent());
