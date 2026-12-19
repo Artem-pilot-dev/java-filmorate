@@ -10,6 +10,8 @@ import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
 import ru.yandex.practicum.filmorate.dto.GenreRequestDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.mapper.FilmMapper;
+import ru.yandex.practicum.filmorate.model.EventOperation;
+import ru.yandex.practicum.filmorate.model.EventType;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
@@ -27,15 +29,18 @@ public class FilmService {
     private final UserStorage userStorage;
     private final GenreDbStorage genreDBS;
     private final MpaDbStorage mpaDBS;
+    private final EventService eventService;
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
                        @Qualifier("userDbStorage") UserStorage userStorage,
                        GenreDbStorage genreDBS,
-                       MpaDbStorage mpaDBS) {
+                       MpaDbStorage mpaDBS,
+                       EventService eventService) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
         this.genreDBS = genreDBS;
         this.mpaDBS = mpaDBS;
+        this.eventService = eventService;
 
     }
 
@@ -77,6 +82,7 @@ public class FilmService {
         userStorage.getUserById(userId);
         boolean added = filmStorage.addLike(filmId, userId);
         if (added) {
+            eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.ADD);
             log.info("Пользователь с id = {} добавил лайк  фильму {}", userId, film.getName());
         } else {
             log.debug("Лайк от пользователя {} уже существует к фильму {}", userId, film.getName());
@@ -89,6 +95,7 @@ public class FilmService {
         userStorage.getUserById(userId);
         boolean removed = filmStorage.removeLike(filmId, userId);
         if (removed) {
+            eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.REMOVE);
             log.info("Лайк пользователя c id = {} к фильму {} был удален", userId, film.getName());
         } else {
             log.debug("Такого лайка от пользователя с id = {} к фильму {} не было", userId, film.getName());

@@ -7,6 +7,8 @@ import ru.yandex.practicum.filmorate.dto.UserRequestDto;
 import ru.yandex.practicum.filmorate.dto.UserResponseDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.mapper.UserMapper;
+import ru.yandex.practicum.filmorate.model.EventOperation;
+import ru.yandex.practicum.filmorate.model.EventType;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
 
@@ -16,9 +18,11 @@ import java.util.List;
 @Service
 public class UserService {
     private final UserStorage userStorage;
+    private final EventService eventService;
 
-    public UserService(@Qualifier("userDbStorage") UserStorage userStorage) {
+    public UserService(@Qualifier("userDbStorage") UserStorage userStorage, EventService eventService) {
         this.userStorage = userStorage;
+        this.eventService = eventService;
     }
 
     public UserResponseDto createUser(UserRequestDto dto) {
@@ -72,6 +76,7 @@ public class UserService {
         getStoredUserById(userId);
         getStoredUserById(friendId);
         userStorage.addFriend(userId, friendId);
+        eventService.addEvent(userId, friendId, EventType.FRIEND, EventOperation.ADD);
         log.info("Запрос на добавление друга выполнен: userId={}, friendId={}", userId, friendId);
         return UserMapper.toResponseDto(getStoredUserById(userId));
     }
@@ -80,6 +85,7 @@ public class UserService {
         getStoredUserById(userId);
         getStoredUserById(friendId);
         userStorage.removeFriend(userId, friendId);
+        eventService.addEvent(userId, friendId, EventType.FRIEND, EventOperation.REMOVE);
         log.info("Запрос на удаление друга выполнен: userId={}, friendId={}", userId, friendId);
         return UserMapper.toResponseDto(getStoredUserById(userId));
     }
