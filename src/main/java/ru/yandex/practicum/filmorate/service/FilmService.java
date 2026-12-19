@@ -116,6 +116,15 @@ public class FilmService {
 
     }
 
+    public List<FilmResponseDto> getCommonFilms(Long userId, Long friendId) {
+        log.debug("Запрошены общие фильмы пользователей userId={} и friendId={}", userId, friendId);
+        userStorage.getUserById(userId);
+        userStorage.getUserById(friendId);
+        return filmStorage.getCommonFilms(userId, friendId).stream()
+                .map(FilmMapper::toFilmResponseDto)
+                .toList();
+    }
+
     private void validateFilm(Film film) {
         if (film.getReleaseDate() != null && film.getReleaseDate()
                 .isBefore(LocalDate.of(1895, 12, 28))) {
