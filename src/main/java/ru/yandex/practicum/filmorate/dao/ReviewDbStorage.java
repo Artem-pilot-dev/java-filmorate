@@ -88,9 +88,8 @@ public class ReviewDbStorage implements ReviewStorage {
                 "VALUES (?, ?, ?)";
         jdbc.update(sqlInsertVote, reviewId, userId, voteType);
 
-        int number = voteType.equals("LIKE") ? 1 : -1;
-        String sqlUpdateVote = "UPDATE reviews SET useful = useful + ? WHERE id = ?";
-        jdbc.update(sqlUpdateVote, number, reviewId);
+        int value = voteType.equals("LIKE") ? 1 : -1;
+        jdbc.update("UPDATE reviews SET useful = ? WHERE id = ?", value, reviewId);
     }
 
     @Override
