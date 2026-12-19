@@ -19,7 +19,7 @@ public class ReviewMapper {
 
     public static ReviewResponseDto toResponseDto(Review review) {
         ReviewResponseDto dto = new ReviewResponseDto();
-        dto.setId(review.getId());
+        dto.setReviewId(review.getId());
         dto.setUserId(review.getUserId());
         dto.setFilmId(review.getFilmId());
         dto.setContent(review.getContent());

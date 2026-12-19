@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 @Data
 public class ReviewResponseDto {
-    private Long id;
+    private Long reviewId;
     private Long userId;
     private Long filmId;
     private String content;

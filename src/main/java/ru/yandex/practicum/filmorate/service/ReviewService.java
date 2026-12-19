@@ -3,8 +3,10 @@ package ru.yandex.practicum.filmorate.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dto.LikeStatusDto;
+import ru.yandex.practicum.filmorate.dto.ReviewRequestDto;
 import ru.yandex.practicum.filmorate.dto.ReviewResponseDto;
 import ru.yandex.practicum.filmorate.dto.ReviewUpdateDto;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.mapper.ReviewMapper;
 import ru.yandex.practicum.filmorate.model.Review;
 import ru.yandex.practicum.filmorate.storage.ReviewStorage;
@@ -25,6 +27,9 @@ public class ReviewService {
     }
 
     public Review createReview(Long userId, Long filmId, String content, Boolean isPositive) {
+        if (userId <= 0 || filmId <= 0) {
+            throw new NotFoundException("Такого идентификатора user и film нет.");
+        }
         Review review = new Review();
         review.setUserId(userId);
         review.setFilmId(filmId);
@@ -34,11 +39,8 @@ public class ReviewService {
         return reviewStorage.createReview(review);
     }
 
-    public ReviewResponseDto updateReview(Long reviewId, ReviewUpdateDto dto) {
-        Review newReview = reviewStorage.getReviewById(reviewId);
-        newReview.setContent(dto.getContent());
-        newReview.setIsPositive(dto.getIsPositive());
-
+    public ReviewResponseDto updateReview(ReviewRequestDto dto) {
+        Review newReview = ReviewMapper.toReview(dto);
         Review updated = reviewStorage.updateReview(newReview);
         return ReviewMapper.toResponseDto(updated);
     }

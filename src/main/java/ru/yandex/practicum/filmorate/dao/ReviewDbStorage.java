@@ -4,6 +4,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 import ru.yandex.practicum.filmorate.dao.mapper.ReviewRowMapper;
+import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Review;
 import ru.yandex.practicum.filmorate.storage.ReviewStorage;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -57,6 +58,9 @@ public class ReviewDbStorage implements ReviewStorage {
     @Override
     public Review updateReview(Review review) {
         String sql = "UPDATE reviews SET content = ?, is_positive = ? WHERE id = ?";
+        if (review.getId() == null) {
+            throw new ValidationException("ID пользователя не указан");
+        }
         int rows = jdbc.update(sql, review.getContent(), review.getIsPositive(), review.getId());
         if (rows == 0) {
             throw new NotFoundException("Отзыв с ID " + review.getId() + " не найден");
