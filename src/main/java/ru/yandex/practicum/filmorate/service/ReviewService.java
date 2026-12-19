@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dto.LikeStatusDto;
@@ -13,6 +14,7 @@ import java.util.List;
 
 
 @Service
+@Slf4j
 public class ReviewService {
     private final ReviewStorage reviewStorage;
 
@@ -60,9 +62,9 @@ public class ReviewService {
 
     @Transactional
     public LikeStatusDto addLikeDisLike(Long reviewId, Long userId, String voteType) {
-        reviewStorage.getReviewById(reviewId);
         reviewStorage.addLikeDisLike(reviewId, userId, voteType);
         Review refreshed = reviewStorage.getReviewById(reviewId);
+        log.info("After addLikeDisLike: reviewId={}, useful={}", reviewId, refreshed.getUseful());
         return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
     }
 
