@@ -22,22 +22,22 @@ public class EventDbStorage implements EventStorage {
 
     @Override
     public List<Event> getFeedByUserId(Long userId) {
-        String SELECT_USER_FEED =
+        String sql =
             " SELECT id, id_user, id_entity, event_type, operation, event_time " +
             " FROM events " +
             " WHERE id_user = ? ";
-        return jdbc.query(SELECT_USER_FEED, EVENT_ROW_MAPPER, userId);
+        return jdbc.query(sql, EVENT_ROW_MAPPER, userId);
     }
 
     @Override
     public Long addFeed(Event event) {
-        String SQL_ADD_FEED =
+        String sql =
                 "INSERT INTO events(id_user, id_entity, event_type, operation, event_time) " +
                 "VALUES (?, ?, ?, ?, ?)";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(SQL_ADD_FEED, new String[]{"ID"});
+            PreparedStatement statement = connection.prepareStatement(sql, new String[]{"ID"});
             statement.setLong(1, event.getId_user());
             statement.setLong(2, event.getId_entity());
             statement.setString(3, event.getEvent_type().name());
