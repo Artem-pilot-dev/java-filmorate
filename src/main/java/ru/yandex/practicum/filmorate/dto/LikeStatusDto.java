@@ -9,5 +9,5 @@ import lombok.Data;
 public class LikeStatusDto {
     private final Long reviewId;
     private final Long userId;
-    private final Integer usefulCount;
+    private final Integer useful;
 }

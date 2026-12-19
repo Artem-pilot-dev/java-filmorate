@@ -76,7 +76,7 @@ public class ReviewDbStorage implements ReviewStorage {
 
     @Override
     public List<Review> getReviewsByFilmId(Long filmId, int count) {
-        String  sqlGetReviews = "SELECT * FROM reviews WHERE film_id = ? ORDER BY review_time DESC LIMIT ?";
+        String sqlGetReviews = "SELECT * FROM reviews WHERE film_id = ? ORDER BY review_time DESC LIMIT ?";
         return jdbc.query(sqlGetReviews, reviewRowMapper, filmId, count);
     }
 
