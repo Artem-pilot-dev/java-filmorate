@@ -75,11 +75,11 @@ public class ReviewController {
 
     @DeleteMapping("/{id}/like/{userId}")
     public ResponseEntity<LikeStatusDto> removeLike(@PathVariable Long id, @PathVariable Long userId) {
-        return ResponseEntity.ok(reviewService.removeDislike(id, userId));
+        return ResponseEntity.ok(reviewService.removeLike(id, userId));
     }
 
     @DeleteMapping("/{id}/dislike/{userId}")
     public ResponseEntity<LikeStatusDto> removeDislike(@PathVariable Long id, @PathVariable Long userId) {
-        return ResponseEntity.ok(reviewService.removeLike(id, userId));
+        return ResponseEntity.ok(reviewService.removeDislike(id, userId));
     }
 }
