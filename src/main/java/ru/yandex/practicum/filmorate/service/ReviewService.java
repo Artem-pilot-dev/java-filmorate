@@ -1,0 +1,83 @@
+package ru.yandex.practicum.filmorate.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.yandex.practicum.filmorate.dto.LikeStatusDto;
+import ru.yandex.practicum.filmorate.dto.ReviewResponseDto;
+import ru.yandex.practicum.filmorate.dto.ReviewUpdateDto;
+import ru.yandex.practicum.filmorate.mapper.ReviewMapper;
+import ru.yandex.practicum.filmorate.model.Review;
+import ru.yandex.practicum.filmorate.storage.ReviewStorage;
+import java.util.List;
+
+
+@Service
+public class ReviewService {
+    private final ReviewStorage reviewStorage;
+
+    public ReviewService(ReviewStorage reviewStorage) {
+        this.reviewStorage = reviewStorage;
+    }
+
+    public ReviewResponseDto getReviewById(Long reviewId) {
+        Review review = reviewStorage.getReviewById(reviewId);
+        return ReviewMapper.toResponseDto(review);
+    }
+
+    public Review createReview(Long userId, Long filmId, String content, Boolean isPositive) {
+        Review review = new Review();
+        review.setUserId(userId);
+        review.setFilmId(filmId);
+        review.setContent(content);
+        review.setIsPositive(isPositive);
+        review.setUseful(0);
+        return reviewStorage.createReview(review);
+    }
+
+    public ReviewResponseDto updateReview(Long reviewId, ReviewUpdateDto dto) {
+        Review newReview = reviewStorage.getReviewById(reviewId);
+        newReview.setContent(dto.getContent());
+        newReview.setIsPositive(dto.getIsPositive());
+
+        Review updated = reviewStorage.updateReview(newReview);
+        return ReviewMapper.toResponseDto(updated);
+    }
+
+    public void deleteReview(Long reviewId) {
+        reviewStorage.getReviewById(reviewId);
+        reviewStorage.deleteReviewById(reviewId);
+    }
+
+    public List<ReviewResponseDto> getReviewsByFilmId(Long filmId, int count) {
+        List<Review> reviews = reviewStorage.getReviewsByFilmId(filmId, count);
+        return reviews.stream()
+                .map(ReviewMapper::toResponseDto)
+                .toList();
+    }
+
+    @Transactional
+    public LikeStatusDto addLikeDisLike(Long reviewId, Long userId, String voteType) {
+        reviewStorage.getReviewById(reviewId);
+        reviewStorage.addLikeDisLike(reviewId, userId, voteType);
+        Review refreshed = reviewStorage.getReviewById(reviewId);
+        return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
+    }
+
+    @Transactional
+    public LikeStatusDto removeLike(Long reviewId, Long userId) {
+        reviewStorage.getReviewById(reviewId);
+        reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "LIKE");
+
+        Review refreshed = reviewStorage.getReviewById(reviewId);
+        return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
+    }
+
+    @Transactional
+    public LikeStatusDto removeDislike(Long reviewId, Long userId) {
+        reviewStorage.getReviewById(reviewId);
+        reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "DISLIKE");
+
+        Review refreshed = reviewStorage.getReviewById(reviewId);
+        return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
+    }
+}

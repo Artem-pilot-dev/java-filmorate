@@ -48,5 +48,4 @@ public class EventDbStorage implements EventStorage {
         Number key = keyHolder.getKey();
         return key != null ? key.longValue() : null;
     }
-
 }
