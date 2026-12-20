@@ -52,7 +52,7 @@ public class DirectorDbStorageTest {
 
     @Test
     void shouldGetAllDirectors() {
-        List<String> namesDirector = List.of( TEST_DIRECTOR_NAME_ONE, TEST_DIRECTOR_NAME_TWO);
+        List<String> namesDirector = List.of(TEST_DIRECTOR_NAME_ONE, TEST_DIRECTOR_NAME_TWO);
         String sql = """
                 INSERT INTO directors (name)
                 VALUES (?),(?)""";

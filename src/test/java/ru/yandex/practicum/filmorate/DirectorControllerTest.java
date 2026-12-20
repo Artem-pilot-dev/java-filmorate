@@ -213,8 +213,8 @@ public class DirectorControllerTest {
     void shouldNotUpdateNonExistingDirector() {
         updateDto.setName(TEST_DIRECTOR_NAME_ONE);
         updateDto.setId(TEST_DIRECTOR_ID);
-        NotFoundException ex = assertThrows(NotFoundException.class
-                , () -> directorController.updateDirector(updateDto));
+        NotFoundException ex = assertThrows(NotFoundException.class,
+                () -> directorController.updateDirector(updateDto));
         assertEquals("Режиссер с id " + updateDto.getId() + " не найден", ex.getMessage());
     }
 
@@ -237,8 +237,8 @@ public class DirectorControllerTest {
 
     @Test
     void shouldNotDeleteNonExistingDirector() {
-        NotFoundException ex = assertThrows(NotFoundException.class
-                , () -> directorController.deleteDirector(TEST_DIRECTOR_ID));
+        NotFoundException ex = assertThrows(NotFoundException.class,
+                () -> directorController.deleteDirector(TEST_DIRECTOR_ID));
         assertEquals("Режиссер с id " + TEST_DIRECTOR_ID + " не найден", ex.getMessage());
     }
 }
