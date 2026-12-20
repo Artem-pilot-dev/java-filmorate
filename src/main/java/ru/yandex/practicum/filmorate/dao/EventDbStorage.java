@@ -25,7 +25,8 @@ public class EventDbStorage implements EventStorage {
         String sql =
             " SELECT id, id_user, id_entity, event_type, operation, event_time " +
             " FROM events " +
-            " WHERE id_user = ? ";
+            " WHERE id_user = ? " +
+            " ORDER BY event_time, id";
         return jdbc.query(sql, EVENT_ROW_MAPPER, userId);
     }
 

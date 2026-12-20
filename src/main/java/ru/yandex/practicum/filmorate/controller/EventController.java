@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.yandex.practicum.filmorate.dto.EventResponseDto;
 import ru.yandex.practicum.filmorate.model.Event;
 import ru.yandex.practicum.filmorate.service.EventService;
 import java.util.List;
@@ -19,7 +20,7 @@ public class EventController {
     private final EventService eventService;
 
     @GetMapping("/{id}/feed")
-    public List<Event> getFeedByUserId(@PathVariable Long id) {
+    public List<EventResponseDto> getFeedByUserId(@PathVariable Long id) {
         return eventService.getFeedByUserId(id);
     }
 }

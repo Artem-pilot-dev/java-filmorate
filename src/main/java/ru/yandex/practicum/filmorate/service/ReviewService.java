@@ -8,6 +8,8 @@ import ru.yandex.practicum.filmorate.dto.ReviewRequestDto;
 import ru.yandex.practicum.filmorate.dto.ReviewResponseDto;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.mapper.ReviewMapper;
+import ru.yandex.practicum.filmorate.model.EventOperation;
+import ru.yandex.practicum.filmorate.model.EventType;
 import ru.yandex.practicum.filmorate.model.Review;
 import ru.yandex.practicum.filmorate.storage.ReviewStorage;
 import java.util.List;
@@ -17,9 +19,11 @@ import java.util.List;
 @Slf4j
 public class ReviewService {
     private final ReviewStorage reviewStorage;
+    private final EventService eventService;
 
-    public ReviewService(ReviewStorage reviewStorage) {
+    public ReviewService(ReviewStorage reviewStorage, EventService eventService) {
         this.reviewStorage = reviewStorage;
+        this.eventService = eventService;
     }
 
     public ReviewResponseDto getReviewById(Long reviewId) {
@@ -37,7 +41,11 @@ public class ReviewService {
         review.setContent(content);
         review.setIsPositive(isPositive);
         review.setUseful(0);
-        return reviewStorage.createReview(review);
+        review = reviewStorage.createReview(review);
+
+        eventService.addEvent(userId, review.getId(), EventType.REVIEW, EventOperation.ADD);
+
+        return review;
     }
 
     public ReviewResponseDto updateReview(ReviewRequestDto dto) {
@@ -45,12 +53,15 @@ public class ReviewService {
         existingReview.setContent(dto.getContent());
         existingReview.setIsPositive(dto.getIsPositive());
         Review updated = reviewStorage.updateReview(existingReview);
+        eventService.addEvent(updated.getUserId(), updated.getId(), EventType.REVIEW, EventOperation.UPDATE);
         return ReviewMapper.toResponseDto(updated);
     }
 
     public void deleteReview(Long reviewId) {
-        reviewStorage.getReviewById(reviewId);
+        Review review = reviewStorage.getReviewById(reviewId);
+        Long userId = review.getUserId();
         reviewStorage.deleteReviewById(reviewId);
+        eventService.addEvent(userId, reviewId, EventType.REVIEW, EventOperation.REMOVE);
     }
 
     public List<ReviewResponseDto> getReviewsByFilmId(Long filmId, int count) {
@@ -65,6 +76,7 @@ public class ReviewService {
         reviewStorage.addLikeDisLike(reviewId, userId, voteType);
         Review refreshed = reviewStorage.getReviewById(reviewId);
         log.info("After addLikeDisLike: reviewId={}, useful={}", reviewId, refreshed.getUseful());
+        eventService.addEvent(userId, reviewId, EventType.LIKE, EventOperation.ADD);
         return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
     }
 
@@ -74,6 +86,7 @@ public class ReviewService {
         reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "LIKE");
 
         Review refreshed = reviewStorage.getReviewById(reviewId);
+        eventService.addEvent(userId, reviewId, EventType.LIKE, EventOperation.REMOVE);
         return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
     }
 
@@ -83,6 +96,7 @@ public class ReviewService {
         reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "DISLIKE");
 
         Review refreshed = reviewStorage.getReviewById(reviewId);
+        eventService.addEvent(userId, reviewId, EventType.LIKE, EventOperation.REMOVE);
         return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
     }
 }

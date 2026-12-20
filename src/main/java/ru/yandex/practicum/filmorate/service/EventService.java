@@ -1,6 +1,8 @@
 package ru.yandex.practicum.filmorate.service;
 
 import org.springframework.stereotype.Service;
+import ru.yandex.practicum.filmorate.dto.EventResponseDto;
+import ru.yandex.practicum.filmorate.mapper.EventMapper;
 import ru.yandex.practicum.filmorate.model.Event;
 import ru.yandex.practicum.filmorate.model.EventOperation;
 import ru.yandex.practicum.filmorate.model.EventType;
@@ -16,8 +18,10 @@ public class EventService {
         this.eventStorage = eventStorage;
     }
 
-    public List<Event> getFeedByUserId(Long userId) {
-        return eventStorage.getFeedByUserId(userId);
+    public List<EventResponseDto> getFeedByUserId(Long userId) {
+        return eventStorage.getFeedByUserId(userId).stream()
+                .map(EventMapper::toResponseDto)
+                .toList();
     }
 
     public void addEvent(Long userId, Long entityId, EventType eventType, EventOperation operation) {
