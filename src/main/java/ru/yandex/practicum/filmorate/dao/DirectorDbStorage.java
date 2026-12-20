@@ -22,8 +22,8 @@ public class DirectorDbStorage implements DirectorStorage {
     @Override
     public List<Director> getAllDirectors() {
         String sql = """
-                SELECT id, name 
-                FROM directors 
+                SELECT id, name
+                FROM directors
                 ORDER BY id
                 """;
         return jdbc.query(sql, DIRECTOR_ROW_MAPPER);
@@ -33,7 +33,7 @@ public class DirectorDbStorage implements DirectorStorage {
     public Optional<Director> getDirectorById(Long id) {
         String sql = """
                 SELECT id, name
-                FROM directors 
+                FROM directors
                 WHERE id = ?
                 """;
         return jdbc.query(sql, DIRECTOR_ROW_MAPPER, id).stream()
@@ -43,9 +43,8 @@ public class DirectorDbStorage implements DirectorStorage {
     @Override
     public Director createDirector(Director director) {
         String sql = """
-                INSERT INTO directors (name)
-                VALUES(?)
-                """;
+            INSERT INTO directors (name)
+            VALUES (?)""";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(sql, new String[]{"ID"});
