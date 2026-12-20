@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component
 public class InMemoryFilmStorage implements FilmStorage {
@@ -78,5 +79,25 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .max()
                 .orElse(0);
         return ++currentMaxId;
+    }
+
+    @Override
+    public List<Film> getFilmsByDirector(Long directorId, String sortBy) {
+        Comparator<Film> comparator = switch (sortBy) {
+            case "year" -> Comparator.comparing(
+                    Film::getReleaseDate,
+                    Comparator.nullsLast(Comparator.naturalOrder()));
+            case "likes" -> Comparator.comparingInt(
+                    (Film film) -> film.getLikes().size()).reversed();
+            default -> throw new ValidationException(
+                    "Неизвестный способ сортировки: " + sortBy);
+        };
+
+        return films.values().stream()
+                .filter(film -> film.getDirectors().stream()
+                        .anyMatch(director -> Objects.equals(
+                                director.getId(), directorId)))
+                .sorted(comparator)
+                .toList();
     }
 }
