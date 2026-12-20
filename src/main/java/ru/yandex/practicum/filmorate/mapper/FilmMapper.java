@@ -1,14 +1,15 @@
 package ru.yandex.practicum.filmorate.mapper;
 
-import ru.yandex.practicum.filmorate.dto.FilmRequestDto;
-import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
-import ru.yandex.practicum.filmorate.dto.GenreResponseDto;
-import ru.yandex.practicum.filmorate.dto.MpaResponseDto;
+import ru.yandex.practicum.filmorate.dto.*;
+import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-public class FilmMapper {
+public final class FilmMapper {
     private FilmMapper() {
 
     }
@@ -20,6 +21,7 @@ public class FilmMapper {
         film.setDescription(dto.getDescription());
         film.setReleaseDate(dto.getReleaseDate());
         film.setDuration(dto.getDuration());
+        film.setDirectors(toDirectorSet(dto.getDirector()));
         return film;
     }
 
@@ -38,6 +40,14 @@ public class FilmMapper {
             dto.setGenres(film.getGenres().stream()
                     .map(genre -> new GenreResponseDto(genre.getId(), genre.getName())).toList());
         }
+        dto.setDirector(film.getDirectors().stream().map(DirectorMapper::toDirectorResponseDto).toList());
         return dto;
+    }
+
+    private static Set<Director> toDirectorSet(List<DirectorRequestDto> dto) {
+        if (dto == null) {
+            return new HashSet<>();
+        }
+        return dto.stream().map(DirectorMapper::toDirector).collect(Collectors.toSet());
     }
 }

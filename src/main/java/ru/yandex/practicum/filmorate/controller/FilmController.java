@@ -62,4 +62,9 @@ public class FilmController {
     public ResponseEntity<List<FilmResponseDto>> getPopularFilms(@RequestParam(defaultValue = "10") int count) {
         return ResponseEntity.ok(filmService.getPopularFilms(count));
     }
+
+    @GetMapping("/director/{directorId}")
+    public ResponseEntity<List<FilmResponseDto>> getFilmsByDirector(@PathVariable Long directorId, @RequestParam String sortBy) {
+        return ResponseEntity.ok().body(filmService.getFilmsByDirector(directorId, sortBy));
+    }
 }

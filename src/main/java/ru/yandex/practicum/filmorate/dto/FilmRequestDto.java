@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -22,4 +23,5 @@ public class FilmRequestDto {
     private Integer duration;
     private MpaRequestDto mpa;
     private List<GenreRequestDto> genres;
+    private List<@NotNull @Valid DirectorRequestDto> director;
 }

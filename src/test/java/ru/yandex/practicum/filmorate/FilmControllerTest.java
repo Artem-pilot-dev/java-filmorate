@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.filmorate.controller.FilmController;
+import ru.yandex.practicum.filmorate.dao.DirectorDbStorage;
 import ru.yandex.practicum.filmorate.dao.GenreDbStorage;
 import ru.yandex.practicum.filmorate.dao.MpaDbStorage;
 import ru.yandex.practicum.filmorate.dto.FilmRequestDto;
@@ -31,7 +32,7 @@ public class FilmControllerTest {
         controller = new FilmController(new FilmService(new InMemoryFilmStorage(),
                 new InMemoryUserStorage(),
                 new GenreDbStorage(new JdbcTemplate()),
-                new MpaDbStorage(new JdbcTemplate())));
+                new MpaDbStorage(new JdbcTemplate()), new DirectorDbStorage(new JdbcTemplate())));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dto = new FilmRequestDto();
         dto.setName("Tiger");

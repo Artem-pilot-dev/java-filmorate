@@ -16,4 +16,5 @@ public class FilmResponseDto {
     private Set<Long> likes;
     private MpaResponseDto mpa;
     private List<GenreResponseDto> genres;
+    private List<DirectorResponseDto> director;
 }

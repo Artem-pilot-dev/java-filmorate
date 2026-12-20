@@ -20,4 +20,6 @@ public interface FilmStorage {
 
     boolean removeLike(Long filmId, Long userId);
 
+    List<Film> getFilmsByDirector(Long directorId, String sortBy);
+
 }
