@@ -145,6 +145,24 @@ public class FilmDbStorage implements FilmStorage {
         return jdbc.update(sql, filmId, userId) > 0;
     }
 
+    @Override
+    public List<Film> getCommonFilms(Long userId, Long friendId) {
+        String sql = """
+                SELECT f.id, f.name, f.description, f.release_date, f.duration,
+                       f.rating_id, r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id = r.id
+                JOIN film_likes fl1 ON f.id = fl1.id_film AND fl1.id_user = ?
+                JOIN film_likes fl2 ON f.id = fl2.id_film AND fl2.id_user = ?
+                LEFT JOIN film_likes fl_all ON f.id = fl_all.id_film
+                GROUP BY f.id, f.name, f.description, f.release_date, f.duration, f.rating_id, r.code
+                ORDER BY COUNT(fl_all.id_user) DESC, f.id""";
+        List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER, userId, friendId);
+        loadGenres(films);
+        loadLikes(films);
+        return films;
+    }
+
     private void saveFilmGenres(Film film) {
         if (film.getGenres() == null) {
             return;

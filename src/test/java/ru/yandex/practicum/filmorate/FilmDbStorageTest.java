@@ -133,4 +133,43 @@ public class FilmDbStorageTest {
         assertFalse(filmStorage.removeLike(film.getId(), user.getId()));
         assertTrue(filmStorage.getFilmById(film.getId()).getLikes().isEmpty());
     }
+
+    @Test
+    void returnsCommonFilmsSortedByPopularity() {
+        Film lessPopular = saveFilm("Less popular");
+        Film morePopular = saveFilm("More popular");
+        Film onlyUserLiked = saveFilm("Only user liked");
+        User user = saveUser();
+        User friend = saveUser();
+        User thirdUser = saveUser();
+
+        filmStorage.addLike(lessPopular.getId(), user.getId());
+        filmStorage.addLike(lessPopular.getId(), friend.getId());
+
+        filmStorage.addLike(morePopular.getId(), user.getId());
+        filmStorage.addLike(morePopular.getId(), friend.getId());
+        filmStorage.addLike(morePopular.getId(), thirdUser.getId());
+
+        filmStorage.addLike(onlyUserLiked.getId(), user.getId());
+
+        List<Film> common = filmStorage.getCommonFilms(user.getId(), friend.getId());
+        assertEquals(List.of(morePopular.getId(), lessPopular.getId()),
+                common.stream().map(Film::getId).toList());
+        assertEquals(Set.of(user.getId(), friend.getId(), thirdUser.getId()),
+                common.getFirst().getLikes());
+        assertEquals(List.of(1, 3), common.getFirst().getGenres().stream().map(Genre::getId).toList());
+    }
+
+    @Test
+    void returnsEmptyListWhenNoCommonFilms() {
+        Film first = saveFilm("First");
+        Film second = saveFilm("Second");
+        User user = saveUser();
+        User friend = saveUser();
+
+        filmStorage.addLike(first.getId(), user.getId());
+        filmStorage.addLike(second.getId(), friend.getId());
+
+        assertTrue(filmStorage.getCommonFilms(user.getId(), friend.getId()).isEmpty());
+    }
 }

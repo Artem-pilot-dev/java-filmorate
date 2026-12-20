@@ -67,4 +67,10 @@ public class FilmController {
     public ResponseEntity<List<FilmResponseDto>> getFilmsByDirector(@PathVariable Long directorId, @RequestParam String sortBy) {
         return ResponseEntity.ok().body(filmService.getFilmsByDirector(directorId, sortBy));
     }
+
+    @GetMapping("/common")
+    public ResponseEntity<List<FilmResponseDto>> getCommonFilms(@RequestParam Long userId,
+                                                                @RequestParam Long friendId) {
+        return ResponseEntity.ok(filmService.getCommonFilms(userId, friendId));
+    }
 }
