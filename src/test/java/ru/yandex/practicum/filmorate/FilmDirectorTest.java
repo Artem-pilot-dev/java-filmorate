@@ -84,13 +84,13 @@ class FilmDirectorTest {
 
         assertNotNull(response);
         assertNotNull(response.getId());
-        assertEquals(2, response.getDirector().size());
+        assertEquals(2, response.getDirectors().size());
 
-        Set<Long> directorIds = response.getDirector().stream()
+        Set<Long> directorIds = response.getDirectors().stream()
                 .map(DirectorResponseDto::getId)
                 .collect(Collectors.toSet());
 
-        Set<String> directorNames = response.getDirector().stream()
+        Set<String> directorNames = response.getDirectors().stream()
                 .map(DirectorResponseDto::getName)
                 .collect(Collectors.toSet());
 
@@ -110,9 +110,9 @@ class FilmDirectorTest {
 
         assertNotNull(response);
         assertEquals(createdFilm.getId(), response.getId());
-        assertEquals(1, response.getDirector().size());
-        assertEquals(FIRST_DIRECTOR_ID, response.getDirector().getFirst().getId());
-        assertEquals(TEST_DIRECTOR_NAME_ONE, response.getDirector().getFirst().getName());
+        assertEquals(1, response.getDirectors().size());
+        assertEquals(FIRST_DIRECTOR_ID, response.getDirectors().getFirst().getId());
+        assertEquals(TEST_DIRECTOR_NAME_ONE, response.getDirectors().getFirst().getName());
     }
 
     @Test
@@ -129,9 +129,9 @@ class FilmDirectorTest {
 
         assertNotNull(response);
         assertEquals(createdFilm.getId(), response.getId());
-        assertEquals(2, response.getDirector().size());
+        assertEquals(2, response.getDirectors().size());
 
-        Set<Long> directorIds = response.getDirector().stream()
+        Set<Long> directorIds = response.getDirectors().stream()
                 .map(DirectorResponseDto::getId)
                 .collect(Collectors.toSet());
 
@@ -159,7 +159,7 @@ class FilmDirectorTest {
         FilmResponseDto response = controller.updateFilm(updateDto).getBody();
 
         assertNotNull(response);
-        assertTrue(response.getDirector().isEmpty());
+        assertTrue(response.getDirectors().isEmpty());
         assertEquals(0, countFilmDirectors(response.getId()));
     }
 
@@ -191,8 +191,8 @@ class FilmDirectorTest {
 
         assertNotNull(savedFilm);
         assertEquals(TEST_NAME_FILM, savedFilm.getName());
-        assertEquals(1, savedFilm.getDirector().size());
-        assertEquals(FIRST_DIRECTOR_ID, savedFilm.getDirector().getFirst().getId());
+        assertEquals(1, savedFilm.getDirectors().size());
+        assertEquals(FIRST_DIRECTOR_ID, savedFilm.getDirectors().getFirst().getId());
         assertEquals(1, countFilmDirectors(createdFilm.getId()));
     }
 
@@ -292,7 +292,7 @@ class FilmDirectorTest {
             return director;
         }).toList();
 
-        dto.setDirector(directors);
+        dto.setDirectors(directors);
         return dto;
     }
 

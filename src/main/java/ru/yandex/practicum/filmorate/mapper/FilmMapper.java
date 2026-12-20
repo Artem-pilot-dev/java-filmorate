@@ -21,7 +21,7 @@ public final class FilmMapper {
         film.setDescription(dto.getDescription());
         film.setReleaseDate(dto.getReleaseDate());
         film.setDuration(dto.getDuration());
-        film.setDirectors(toDirectorSet(dto.getDirector()));
+        film.setDirectors(toDirectorSet(dto.getDirectors()));
         return film;
     }
 
@@ -40,7 +40,7 @@ public final class FilmMapper {
             dto.setGenres(film.getGenres().stream()
                     .map(genre -> new GenreResponseDto(genre.getId(), genre.getName())).toList());
         }
-        dto.setDirector(film.getDirectors().stream().map(DirectorMapper::toDirectorResponseDto).toList());
+        dto.setDirectors(film.getDirectors().stream().map(DirectorMapper::toDirectorResponseDto).toList());
         return dto;
     }
 

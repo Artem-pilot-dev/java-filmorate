@@ -23,5 +23,5 @@ public class FilmRequestDto {
     private Integer duration;
     private MpaRequestDto mpa;
     private List<GenreRequestDto> genres;
-    private List<@NotNull @Valid DirectorRequestDto> director;
+    private List<@NotNull @Valid DirectorRequestDto> directors;
 }
