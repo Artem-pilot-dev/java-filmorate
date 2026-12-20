@@ -310,4 +310,38 @@ class FilmDirectorTest {
                 LocalDate.of(1990, 1, 1)
         );
     }
+
+    @Test
+    void shouldGetCommonFilmsWithDirectors() {
+        Long userId = 201L;
+        Long friendId = 202L;
+
+        createUser(userId);
+        createUser(friendId);
+
+        FilmResponseDto createdFilm = controller
+                .addFilm(createFilmDto(TEST_NAME_FILM, 2020, FIRST_DIRECTOR_ID)).getBody();
+
+        assertNotNull(createdFilm);
+
+        String sql = """
+                INSERT INTO film_likes (id_film, id_user)
+                VALUES (?, ?)
+                """;
+
+        jdbc.update(sql, createdFilm.getId(), userId);
+        jdbc.update(sql, createdFilm.getId(), friendId);
+
+        List<FilmResponseDto> commonFilms = controller.getCommonFilms(userId, friendId).getBody();
+
+        assertNotNull(commonFilms);
+        assertEquals(1, commonFilms.size());
+
+        FilmResponseDto commonFilm = commonFilms.getFirst();
+
+        assertEquals(createdFilm.getId(), commonFilm.getId());
+        assertEquals(1, commonFilm.getDirectors().size());
+        assertEquals(FIRST_DIRECTOR_ID, commonFilm.getDirectors().getFirst().getId());
+        assertEquals(TEST_DIRECTOR_NAME_ONE, commonFilm.getDirectors().getFirst().getName());
+    }
 }

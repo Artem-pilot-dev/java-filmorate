@@ -160,6 +160,7 @@ public class FilmDbStorage implements FilmStorage {
         List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER, userId, friendId);
         loadGenres(films);
         loadLikes(films);
+        loadDirectors(films);
         return films;
     }
 
@@ -256,6 +257,7 @@ public class FilmDbStorage implements FilmStorage {
         }, filmsById.keySet().toArray());
     }
 
+    @Override
     public List<Film> getFilmsByDirector(Long directorId, String sortBy) {
         String sqlByYear = """
                 SELECT f.id, f.name, f.description, f.release_date, f.duration,
@@ -279,9 +281,9 @@ public class FilmDbStorage implements FilmStorage {
                 ORDER BY COUNT(fl.id_user) DESC
                 """;
         List<Film> films = switch (sortBy) {
-            case "year" -> films = jdbc.query(sqlByYear, FILM_ROW_MAPPER, directorId);
+            case "year" -> jdbc.query(sqlByYear, FILM_ROW_MAPPER, directorId);
 
-            case "likes" -> films = jdbc.query(sqlByLikes, FILM_ROW_MAPPER, directorId);
+            case "likes" -> jdbc.query(sqlByLikes, FILM_ROW_MAPPER, directorId);
             default -> throw new ValidationException("Неизвестный способ сортировки: " + sortBy);
         };
         loadGenres(films);
