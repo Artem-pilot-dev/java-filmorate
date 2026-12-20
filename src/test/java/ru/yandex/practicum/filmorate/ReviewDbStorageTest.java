@@ -36,7 +36,7 @@ class ReviewDbStorageTest {
     @BeforeEach
     void startStep() {
         Long userCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users WHERE id = ?", Long.class, userId);
-        if (userCount == null || userCount == 0) {
+        if (userCount == 0) {
             jdbcTemplate.update(
                     "INSERT INTO users (id, email, login, name, birthday) VALUES (?, ?, ?, ?, ?)",
                     userId, "test@test.ru", "testlogin", "Test Name", LocalDate.of(1988, 1, 1)
@@ -44,7 +44,7 @@ class ReviewDbStorageTest {
         }
 
         Long filmCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM films WHERE id = ?", Long.class, filmId);
-        if (filmCount == null || filmCount == 0) {
+        if (filmCount == 0) {
             jdbcTemplate.update(
                 "INSERT INTO films (id, name, description, release_date, duration) VALUES (?, ?, ?, ?, ?)",
                     filmId, "Test Film", "Description of test film",
