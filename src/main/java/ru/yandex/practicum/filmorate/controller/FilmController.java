@@ -10,6 +10,7 @@ import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
 import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @RestController
@@ -72,5 +73,11 @@ public class FilmController {
     public ResponseEntity<List<FilmResponseDto>> getCommonFilms(@RequestParam Long userId,
                                                                 @RequestParam Long friendId) {
         return ResponseEntity.ok(filmService.getCommonFilms(userId, friendId));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<FilmResponseDto>> getFilmsByDirectorOrTitle(@RequestParam String query,
+                                                                           @RequestParam Set<String> by) {
+        return ResponseEntity.ok().body(filmService.searchFilmsByDirectorOrTitle(query, by));
     }
 }

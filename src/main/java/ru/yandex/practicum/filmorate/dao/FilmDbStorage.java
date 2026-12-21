@@ -15,7 +15,11 @@ import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
 
 import java.sql.PreparedStatement;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Repository("filmDbStorage")
 public class FilmDbStorage implements FilmStorage {
@@ -286,6 +290,45 @@ public class FilmDbStorage implements FilmStorage {
             case "likes" -> jdbc.query(sqlByLikes, FILM_ROW_MAPPER, directorId);
             default -> throw new ValidationException("Неизвестный способ сортировки: " + sortBy);
         };
+        loadGenres(films);
+        loadLikes(films);
+        loadDirectors(films);
+        return films;
+    }
+
+    @Override
+    public List<Film> searchFilmsByDirectorOrTitle(String query, Set<String> by) {
+        String pattern = "%" + query + "%";
+        String condition;
+        Object[] params;
+
+        if (by.contains("title") && by.contains("director")) {
+            condition = "LOWER(f.name) LIKE LOWER(?) OR LOWER(d.name) LIKE LOWER(?)";
+            params = new Object[]{pattern, pattern};
+        } else if (by.contains("title")) {
+            condition = "LOWER(f.name) LIKE LOWER(?)";
+            params = new Object[]{pattern};
+        } else if (by.contains("director")) {
+            condition = "LOWER(d.name) LIKE LOWER(?)";
+            params = new Object[]{pattern};
+        } else {
+            throw new ValidationException("Введены не верные параметры запроса");
+        }
+
+        String sql = """
+                SELECT f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id=r.id
+                LEFT JOIN film_directors fd ON f.id = fd.id_film
+                LEFT JOIN directors d ON fd.id_director = d.id
+                LEFT JOIN film_likes fl ON f.id = fl.id_film
+                WHERE %s
+                GROUP BY f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code
+                ORDER BY COUNT(DISTINCT fl.id_user) DESC, f.id ASC
+                """.formatted(condition);
+        List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER, params);
         loadGenres(films);
         loadLikes(films);
         loadDirectors(films);
