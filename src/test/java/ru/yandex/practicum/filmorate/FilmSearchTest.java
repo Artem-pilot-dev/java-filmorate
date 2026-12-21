@@ -9,13 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.filmorate.controller.FilmController;
-import ru.yandex.practicum.filmorate.dao.DirectorDbStorage;
-import ru.yandex.practicum.filmorate.dao.FilmDbStorage;
-import ru.yandex.practicum.filmorate.dao.GenreDbStorage;
-import ru.yandex.practicum.filmorate.dao.MpaDbStorage;
-import ru.yandex.practicum.filmorate.dao.UserDbStorage;
+import ru.yandex.practicum.filmorate.dao.*;
 import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.service.EventService;
 import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.util.List;
@@ -32,7 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         FilmController.class, FilmService.class,
         FilmDbStorage.class, UserDbStorage.class,
         DirectorDbStorage.class, GenreDbStorage.class,
-        MpaDbStorage.class
+        MpaDbStorage.class, EventDbStorage.class,
+        EventService.class
 })
 public class FilmSearchTest {
     @Autowired
