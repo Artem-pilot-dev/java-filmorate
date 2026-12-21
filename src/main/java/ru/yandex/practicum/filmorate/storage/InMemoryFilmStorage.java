@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @Component
 public class InMemoryFilmStorage implements FilmStorage {
@@ -68,8 +69,7 @@ public class InMemoryFilmStorage implements FilmStorage {
         return films.values().stream()
                 .filter(film -> film.getLikes().contains(userId) && film.getLikes().contains(friendId))
                 .sorted(Comparator.comparingInt((Film film) -> film.getLikes().size()).reversed()
-                        .thenComparingLong(Film::getId))
-                .toList();
+                        .thenComparingLong(Film::getId)).toList();
     }
 
     private long getNextId() {
@@ -84,20 +84,27 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public List<Film> getFilmsByDirector(Long directorId, String sortBy) {
         Comparator<Film> comparator = switch (sortBy) {
-            case "year" -> Comparator.comparing(
-                    Film::getReleaseDate,
+            case "year" -> Comparator.comparing(Film::getReleaseDate,
                     Comparator.nullsLast(Comparator.naturalOrder()));
-            case "likes" -> Comparator.comparingInt(
-                    (Film film) -> film.getLikes().size()).reversed();
-            default -> throw new ValidationException(
-                    "Неизвестный способ сортировки: " + sortBy);
+            case "likes" -> Comparator.comparingInt((Film film) -> film.getLikes().size()).reversed();
+            default -> throw new ValidationException("Неизвестный способ сортировки: " + sortBy);
         };
 
         return films.values().stream()
-                .filter(film -> film.getDirectors().stream()
-                        .anyMatch(director -> Objects.equals(
-                                director.getId(), directorId)))
-                .sorted(comparator)
-                .toList();
+                .filter(film -> film.getDirectors()
+                        .stream().anyMatch(director -> Objects.equals(director.getId(), directorId)))
+                .sorted(comparator).toList();
+    }
+
+    @Override
+    public List<Film> searchFilmsByDirectorOrTitle(String query, Set<String> by) {
+        String pattern = query.toLowerCase();
+        Comparator<Film> comparator = Comparator.comparingInt((Film film) -> film.getLikes().size())
+                .reversed().thenComparingLong(Film::getId);
+        return films.values().stream().filter(film -> (by.contains("title")
+                && film.getName().toLowerCase().contains(pattern)) || (by.contains("director")
+                && film.getDirectors().stream()
+                .anyMatch(director -> director.getName().toLowerCase()
+                        .contains(pattern)))).sorted(comparator).toList();
     }
 }
