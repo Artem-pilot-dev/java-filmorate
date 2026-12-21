@@ -64,6 +64,11 @@ public class FilmService {
         return FilmMapper.toFilmResponseDto(updatedFilm);
     }
 
+    public void deleteFilm(Long filmId) {
+        filmStorage.deleteFilm(filmId);
+        log.info("Удалён фильм с id={}", filmId);
+    }
+
     private Film getStorageFilmById(Long filmId) {
         return filmStorage.getFilmById(filmId);
     }
@@ -176,5 +181,26 @@ public class FilmService {
 
         List<Film> films = filmStorage.getFilmsByDirector(directorId, sortBy);
         return films.stream().map(FilmMapper::toFilmResponseDto).toList();
+    }
+
+    public List<FilmResponseDto> searchFilmsByDirectorOrTitle(String query, Set<String> by) {
+        log.debug("Поиск фильмов: query={}, by={}", query, by);
+        Set<String> allowedBy = Set.of("title", "director");
+
+        if (by == null || by.isEmpty()) {
+            throw new ValidationException("Критерии поиска не указаны");
+        }
+        if (query == null || query.isBlank()) {
+            throw new ValidationException("Поисковый запрос не указан");
+        }
+        if (!allowedBy.containsAll(by)) {
+            throw new ValidationException("Недопустимые критерии поиска");
+        }
+        List<FilmResponseDto> films = filmStorage.searchFilmsByDirectorOrTitle(query, by)
+                .stream()
+                .map(FilmMapper::toFilmResponseDto)
+                .toList();
+        log.debug("Найдено фильмов: {}", films.size());
+        return films;
     }
 }
