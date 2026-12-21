@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dao.mapper.FilmRowMapper;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.model.Director;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.Genre;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
@@ -18,8 +19,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-@Repository
+@Repository("filmDbStorage")
 public class FilmDbStorage implements FilmStorage {
     private static final FilmRowMapper FILM_ROW_MAPPER = new FilmRowMapper();
     private final JdbcTemplate jdbc;
@@ -50,6 +52,7 @@ public class FilmDbStorage implements FilmStorage {
         }
         film.setId(id.longValue());
         saveFilmGenres(film);
+        saveFilmDirectors(film);
         return getFilmById(film.getId());
     }
 
@@ -66,6 +69,7 @@ public class FilmDbStorage implements FilmStorage {
                 .orElseThrow(() -> new NotFoundException("Фильм с ID " + id + " не найден"));
         loadGenres(List.of(film));
         loadLikes(List.of(film));
+        loadDirectors(List.of(film));
         return film;
     }
 
@@ -80,6 +84,7 @@ public class FilmDbStorage implements FilmStorage {
         List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER);
         loadGenres(films);
         loadLikes(films);
+        loadDirectors(films);
         return films;
     }
 
@@ -107,6 +112,8 @@ public class FilmDbStorage implements FilmStorage {
         }
         jdbc.update("DELETE FROM film_genres WHERE id_film = ?", film.getId());
         saveFilmGenres(film);
+        jdbc.update("DELETE FROM film_directors WHERE id_film = ?", film.getId());
+        saveFilmDirectors(film);
 
         return getFilmById(film.getId());
     }
@@ -140,6 +147,25 @@ public class FilmDbStorage implements FilmStorage {
                 DELETE FROM film_likes
                 WHERE id_film = ? AND id_user = ?""";
         return jdbc.update(sql, filmId, userId) > 0;
+    }
+
+    @Override
+    public List<Film> getCommonFilms(Long userId, Long friendId) {
+        String sql = """
+                SELECT f.id, f.name, f.description, f.release_date, f.duration,
+                       f.rating_id, r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id = r.id
+                JOIN film_likes fl1 ON f.id = fl1.id_film AND fl1.id_user = ?
+                JOIN film_likes fl2 ON f.id = fl2.id_film AND fl2.id_user = ?
+                LEFT JOIN film_likes fl_all ON f.id = fl_all.id_film
+                GROUP BY f.id, f.name, f.description, f.release_date, f.duration, f.rating_id, r.code
+                ORDER BY COUNT(fl_all.id_user) DESC, f.id""";
+        List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER, userId, friendId);
+        loadGenres(films);
+        loadLikes(films);
+        loadDirectors(films);
+        return films;
     }
 
     private void saveFilmGenres(Film film) {
@@ -196,5 +222,116 @@ public class FilmDbStorage implements FilmStorage {
             Film film = filmsById.get(rs.getLong("id_film"));
             film.getLikes().add(rs.getLong("id_user"));
         }, filmsById.keySet().toArray());
+    }
+
+    private void saveFilmDirectors(Film film) {
+        if (film.getDirectors() == null) {
+            return;
+        }
+        String sql = """
+                INSERT INTO film_directors(id_film, id_director)
+                VALUES (?,?)""";
+        for (Director director : film.getDirectors()) {
+            jdbc.update(sql, film.getId(), director.getId());
+        }
+    }
+
+    private void loadDirectors(List<Film> films) {
+        if (films.isEmpty()) {
+            return;
+        }
+        Map<Long, Film> filmsById = new HashMap<>();
+        for (Film film : films) {
+            filmsById.put(film.getId(), film);
+        }
+        String placeholder = String.join(",", Collections.nCopies(filmsById.size(), "?"));
+        String sql = """
+                SELECT fd.id_film, d.id, d.name
+                FROM film_directors AS fd
+                JOIN directors d ON fd.id_director = d.id
+                WHERE fd.id_film IN (%s)
+                ORDER BY fd.id_film, d.id
+                """.formatted(placeholder);
+        jdbc.query(sql, rs -> {
+            Film film = filmsById.get(rs.getLong("id_film"));
+            Director director = new Director();
+            director.setId(rs.getLong("id"));
+            director.setName(rs.getString("name"));
+            film.getDirectors().add(director);
+        }, filmsById.keySet().toArray());
+    }
+
+    @Override
+    public List<Film> getFilmsByDirector(Long directorId, String sortBy) {
+        String sqlByYear = """
+                SELECT f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id=r.id
+                JOIN film_directors fd ON fd.id_film = f.id
+                WHERE fd.id_director = ?
+                ORDER BY f.release_date ASC""";
+
+        String sqlByLikes = """
+                SELECT f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id=r.id
+                JOIN film_directors fd ON fd.id_film = f.id
+                LEFT JOIN film_likes fl ON fl.id_film = f.id
+                WHERE fd.id_director = ?
+                GROUP BY f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code
+                ORDER BY COUNT(fl.id_user) DESC
+                """;
+        List<Film> films = switch (sortBy) {
+            case "year" -> jdbc.query(sqlByYear, FILM_ROW_MAPPER, directorId);
+
+            case "likes" -> jdbc.query(sqlByLikes, FILM_ROW_MAPPER, directorId);
+            default -> throw new ValidationException("Неизвестный способ сортировки: " + sortBy);
+        };
+        loadGenres(films);
+        loadLikes(films);
+        loadDirectors(films);
+        return films;
+    }
+
+    @Override
+    public List<Film> searchFilmsByDirectorOrTitle(String query, Set<String> by) {
+        String pattern = "%" + query + "%";
+        String condition;
+        Object[] params;
+
+        if (by.contains("title") && by.contains("director")) {
+            condition = "LOWER(f.name) LIKE LOWER(?) OR LOWER(d.name) LIKE LOWER(?)";
+            params = new Object[]{pattern, pattern};
+        } else if (by.contains("title")) {
+            condition = "LOWER(f.name) LIKE LOWER(?)";
+            params = new Object[]{pattern};
+        } else if (by.contains("director")) {
+            condition = "LOWER(d.name) LIKE LOWER(?)";
+            params = new Object[]{pattern};
+        } else {
+            throw new ValidationException("Введены не верные параметры запроса");
+        }
+
+        String sql = """
+                SELECT f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code AS rating_code
+                FROM films AS f
+                LEFT JOIN ratings r ON f.rating_id=r.id
+                LEFT JOIN film_directors fd ON f.id = fd.id_film
+                LEFT JOIN directors d ON fd.id_director = d.id
+                LEFT JOIN film_likes fl ON f.id = fl.id_film
+                WHERE %s
+                GROUP BY f.id, f.name, f.description, f.release_date, f.duration,
+                f.rating_id,r.code
+                ORDER BY COUNT(DISTINCT fl.id_user) DESC, f.id ASC
+                """.formatted(condition);
+        List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER, params);
+        loadGenres(films);
+        loadLikes(films);
+        loadDirectors(films);
+        return films;
     }
 }

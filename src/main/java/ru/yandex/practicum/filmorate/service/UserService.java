@@ -39,6 +39,11 @@ public class UserService {
         return UserMapper.toResponseDto(updatedUser);
     }
 
+    public void deleteUser(Long userId) {
+        userStorage.deleteUser(userId);
+        log.info("Удалён пользователь с id={}", userId);
+    }
+
     private User getStoredUserById(Long userId) {
         return userStorage.getUserById(userId);
     }

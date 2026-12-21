@@ -10,6 +10,7 @@ import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
 import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @RestController
@@ -48,6 +49,12 @@ public class FilmController {
         return ResponseEntity.ok(updatedFilm);
     }
 
+    @DeleteMapping("/{filmId}")
+    public ResponseEntity<Void> deleteFilm(@PathVariable Long filmId) {
+        filmService.deleteFilm(filmId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}/like/{userId}")
     public ResponseEntity<FilmResponseDto> addLike(@PathVariable Long id, @PathVariable Long userId) {
         return ResponseEntity.ok(filmService.addLike(id, userId));
@@ -61,5 +68,22 @@ public class FilmController {
     @GetMapping("/popular")
     public ResponseEntity<List<FilmResponseDto>> getPopularFilms(@RequestParam(defaultValue = "10") int count) {
         return ResponseEntity.ok(filmService.getPopularFilms(count));
+    }
+
+    @GetMapping("/director/{directorId}")
+    public ResponseEntity<List<FilmResponseDto>> getFilmsByDirector(@PathVariable Long directorId, @RequestParam String sortBy) {
+        return ResponseEntity.ok().body(filmService.getFilmsByDirector(directorId, sortBy));
+    }
+
+    @GetMapping("/common")
+    public ResponseEntity<List<FilmResponseDto>> getCommonFilms(@RequestParam Long userId,
+                                                                @RequestParam Long friendId) {
+        return ResponseEntity.ok(filmService.getCommonFilms(userId, friendId));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<FilmResponseDto>> getFilmsByDirectorOrTitle(@RequestParam String query,
+                                                                           @RequestParam Set<String> by) {
+        return ResponseEntity.ok().body(filmService.searchFilmsByDirectorOrTitle(query, by));
     }
 }

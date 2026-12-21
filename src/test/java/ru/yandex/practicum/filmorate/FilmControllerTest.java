@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.filmorate.controller.FilmController;
+import ru.yandex.practicum.filmorate.dao.DirectorDbStorage;
 import ru.yandex.practicum.filmorate.dao.EventDbStorage;
 import ru.yandex.practicum.filmorate.dao.GenreDbStorage;
 import ru.yandex.practicum.filmorate.dao.MpaDbStorage;
@@ -34,6 +35,7 @@ public class FilmControllerTest {
                 new InMemoryUserStorage(),
                 new GenreDbStorage(new JdbcTemplate()),
                 new MpaDbStorage(new JdbcTemplate()),
+                new DirectorDbStorage(new JdbcTemplate()),
                 new EventService(new EventDbStorage(new JdbcTemplate()))));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dto = new FilmRequestDto();
@@ -117,5 +119,4 @@ public class FilmControllerTest {
         Set<ConstraintViolation<FilmRequestDto>> violations = validator.validate(dto);
         assertFalse(violations.isEmpty());
     }
-
 }
