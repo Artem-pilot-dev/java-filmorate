@@ -57,11 +57,11 @@ public class ReviewDbStorage implements ReviewStorage {
 
     @Override
     public Review updateReview(Review review) {
-        String sql = "UPDATE reviews SET content = ?, is_positive = ?, useful = ? WHERE id = ?";
+        String sql = "UPDATE reviews SET content = ?, is_positive = ? WHERE id = ?";
         if (review.getId() == null) {
             throw new ValidationException("ID пользователя не указан");
         }
-        int rows = jdbc.update(sql, review.getContent(), review.getIsPositive(), review.getUseful(), review.getId());
+        int rows = jdbc.update(sql, review.getContent(), review.getIsPositive(), review.getId());
         if (rows == 0) {
             throw new NotFoundException("Отзыв с ID " + review.getId() + " не найден");
         }
@@ -76,8 +76,12 @@ public class ReviewDbStorage implements ReviewStorage {
 
     @Override
     public List<Review> getReviewsByFilmId(Long filmId, int count) {
-        String sqlGetReviews = "SELECT * FROM reviews WHERE film_id = ? ORDER BY review_time DESC LIMIT ?";
-        return jdbc.query(sqlGetReviews, reviewRowMapper, filmId, count);
+        if (filmId == null) {
+            String sqlGetAllReviews = "SELECT * FROM reviews ORDER BY useful DESC LIMIT ?";
+            return jdbc.query(sqlGetAllReviews, reviewRowMapper, count);
+        }
+        String sqlGetByIdReviews = "SELECT * FROM reviews WHERE film_id = ? ORDER BY useful DESC LIMIT ?";
+        return jdbc.query(sqlGetByIdReviews, reviewRowMapper, filmId, count);
     }
 
     @Override
@@ -88,8 +92,13 @@ public class ReviewDbStorage implements ReviewStorage {
                 "VALUES (?, ?, ?)";
         jdbc.update(sqlInsertVote, reviewId, userId, voteType);
 
-        int value = voteType.equals("LIKE") ? 1 : -1;
-        jdbc.update("UPDATE reviews SET useful = ? WHERE id = ?", value, reviewId);
+        String updateUsefulSql =
+                "UPDATE reviews " +
+                "SET useful = (SELECT COALESCE(SUM(CASE WHEN vote_type = 'LIKE' THEN 1 ELSE -1 END), 0) " +
+                              "FROM reviews_votes " +
+                              "WHERE review_id = ?) " +
+                "WHERE id = ?";
+        jdbc.update(updateUsefulSql, reviewId, reviewId);
     }
 
     @Override

@@ -34,14 +34,15 @@ public class FilmService {
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
                        @Qualifier("userDbStorage") UserStorage userStorage,
-                       GenreDbStorage genreDBS, MpaDbStorage mpaDBS, DirectorStorage directorStorage,
+                       GenreDbStorage genreDBS,
+                       MpaDbStorage mpaDBS,
+                       DirectorStorage directorStorage,
                        EventService eventService) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
         this.genreDBS = genreDBS;
         this.mpaDBS = mpaDBS;
         this.eventService = eventService;
-
         this.directorStorage = directorStorage;
     }
 

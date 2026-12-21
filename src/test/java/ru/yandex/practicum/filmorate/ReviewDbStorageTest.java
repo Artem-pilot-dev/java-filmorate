@@ -35,21 +35,23 @@ class ReviewDbStorageTest {
 
     @BeforeEach
     void startStep() {
-        Long userCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM users WHERE id = ?", Long.class, userId);
-        if (userCount == null || userCount == 0) {
-            jdbcTemplate.update(
-                    "INSERT INTO users (id, email, login, name, birthday) VALUES (?, ?, ?, ?, ?)",
-                    userId, "test@test.ru", "testlogin", "Test Name", LocalDate.of(1988, 1, 1)
-            );
-        }
-
-        Long filmCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM films WHERE id = ?", Long.class, filmId);
-        if (filmCount == null || filmCount == 0) {
-            jdbcTemplate.update(
-                "INSERT INTO films (id, name, description, release_date, duration) VALUES (?, ?, ?, ?, ?)",
-                    filmId, "Test Film", "Description of test film",
-                    LocalDate.of(2020, 1, 1), 90);
-        }
+        jdbcTemplate.update(
+        //User
+        "INSERT INTO users (id, email, login, name, birthday) VALUES (?, ?, ?, ?, ?)",
+        1L, "test@test.ru", "testlogin", "Test Name", LocalDate.of(1988, 1, 1)
+        );
+        jdbcTemplate.update(
+        "INSERT INTO users (id, email, login, name, birthday) VALUES (?, ?, ?, ?, ?)",
+        2L, "test2@test2.ru", "testlogin2", "Test Name2", LocalDate.of(1982, 2, 2)
+        );
+        jdbcTemplate.update(
+        "INSERT INTO users (id, email, login, name, birthday) VALUES (?, ?, ?, ?, ?)",
+        3L, "test3@test3.ru", "testlogin3", "Test Name3", LocalDate.of(1983, 3, 3)
+        );
+        //Film
+        jdbcTemplate.update(
+        "INSERT INTO films (id, name, description, release_date, duration) VALUES (?, ?, ?, ?, ?)",
+        filmId, "Test Film", "Description of test film", LocalDate.of(2020, 1, 1), 90);
 
         List<Review> reviews = reviewStorage.getReviewsByFilmId(filmId, 100);
         for (Review review : reviews) {
@@ -150,7 +152,7 @@ class ReviewDbStorageTest {
     void mustAddDislikeAndAdjustUseful() {
         Review review = createTestReview("С дизлайками", true);
         Long reviewId = review.getId();
-        Long voterId = 3L;
+        Long voterId = 2L;
 
         reviewStorage.addLikeDisLike(reviewId, voterId, "DISLIKE");
 
@@ -198,6 +200,63 @@ class ReviewDbStorageTest {
 
         Review current = reviewStorage.getReviewById(reviewId);
         assertThat(current.getUseful()).isEqualTo(0);
+    }
+
+    @Test
+    void mustCorrecUsefulForOneUser() {
+        Review review = createTestReview("Тест", true);
+        Long reviewId = review.getId();
+        Long userId = 2L;
+
+        //лайк+1
+        reviewStorage.addLikeDisLike(reviewId, userId, "LIKE");
+        Review firstLike = reviewStorage.getReviewById(reviewId);
+        assertThat(firstLike.getUseful()).isEqualTo(1);
+
+        //дизлайк-1
+        reviewStorage.addLikeDisLike(reviewId, userId, "DISLIKE");
+        Review firstDislike = reviewStorage.getReviewById(reviewId);
+        assertThat(firstDislike.getUseful()).isEqualTo(-1);
+    }
+
+    @Test
+    void mustCorrectChangeUsefulAfterLikeDislikeRemove() {
+        Review review = createTestReview("Тест", true);
+        Long reviewId = review.getId();
+        Long userId = 2L;
+
+        //лайк+1
+        reviewStorage.addLikeDisLike(reviewId, userId, "LIKE");
+        Review firstLike = reviewStorage.getReviewById(reviewId);
+        assertThat(firstLike.getUseful()).isEqualTo(1);
+
+        //дизлайк-1
+        reviewStorage.addLikeDisLike(reviewId, userId, "DISLIKE");
+        Review secondDisLike = reviewStorage.getReviewById(reviewId);
+        assertThat(secondDisLike.getUseful()).isEqualTo(-1);
+
+        //delete vote
+        reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "DISLIKE");
+        Review thirdRemove = reviewStorage.getReviewById(reviewId);
+        assertThat(thirdRemove.getUseful()).isEqualTo(0);
+    }
+
+    @Test
+    void mustCorrectUsefulForMultipleUsers() {
+        Review review = createTestReview("Ntcn", true);
+        Long reviewId = review.getId();
+
+        reviewStorage.addLikeDisLike(reviewId, 1L, "LIKE");
+        Review firstLike = reviewStorage.getReviewById(reviewId);
+        assertThat(firstLike.getUseful()).isEqualTo(1);
+
+        reviewStorage.addLikeDisLike(reviewId, 2L, "LIKE");
+        Review secondLike = reviewStorage.getReviewById(reviewId);
+        assertThat(secondLike.getUseful()).isEqualTo(2);
+
+        reviewStorage.addLikeDisLike(reviewId, 3L, "DISLIKE");
+        Review thirdDislike = reviewStorage.getReviewById(reviewId);
+        assertThat(thirdDislike.getUseful()).isEqualTo(1);
     }
 
     private Review createTestReview(String content, boolean isPositive) {
