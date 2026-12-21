@@ -57,6 +57,11 @@ public class FilmService {
         return FilmMapper.toFilmResponseDto(updatedFilm);
     }
 
+    public void deleteFilm(Long filmId) {
+        filmStorage.deleteFilm(filmId);
+        log.info("Удалён фильм с id={}", filmId);
+    }
+
     private Film getStorageFilmById(Long filmId) {
         return filmStorage.getFilmById(filmId);
     }
