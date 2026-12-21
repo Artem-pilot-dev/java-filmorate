@@ -48,6 +48,12 @@ public class UserController {
         return ResponseEntity.ok(updatedUser);
     }
 
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
+        userService.deleteUser(userId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}/friends/{friendId}")
     public ResponseEntity<UserResponseDto> addFriend(@PathVariable Long id, @PathVariable Long friendId) {
         return ResponseEntity.ok(userService.addFriend(id, friendId));

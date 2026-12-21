@@ -48,6 +48,12 @@ public class FilmController {
         return ResponseEntity.ok(updatedFilm);
     }
 
+    @DeleteMapping("/{filmId}")
+    public ResponseEntity<Void> deleteFilm(@PathVariable Long filmId) {
+        filmService.deleteFilm(filmId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}/like/{userId}")
     public ResponseEntity<FilmResponseDto> addLike(@PathVariable Long id, @PathVariable Long userId) {
         return ResponseEntity.ok(filmService.addLike(id, userId));
