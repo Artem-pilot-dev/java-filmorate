@@ -80,8 +80,13 @@ public class UserService {
     public UserResponseDto addFriend(Long userId, Long friendId) {
         getStoredUserById(userId);
         getStoredUserById(friendId);
-        userStorage.addFriend(userId, friendId);
-        eventService.addEvent(userId, friendId, EventType.FRIEND, EventOperation.ADD);
+        boolean existFriendShip = userStorage.checkFriendshipExists(userId, friendId);
+
+        if (!existFriendShip) {
+            userStorage.addFriend(userId, friendId);
+            eventService.addEvent(userId, friendId, EventType.FRIEND, EventOperation.ADD);
+        }
+
         log.info("Запрос на добавление друга выполнен: userId={}, friendId={}", userId, friendId);
         return UserMapper.toResponseDto(getStoredUserById(userId));
     }
@@ -89,12 +94,16 @@ public class UserService {
     public UserResponseDto removeFriend(Long userId, Long friendId) {
         getStoredUserById(userId);
         getStoredUserById(friendId);
-        userStorage.removeFriend(userId, friendId);
-        eventService.addEvent(userId, friendId, EventType.FRIEND, EventOperation.REMOVE);
+        boolean existFriendShip = userStorage.checkFriendshipExists(userId, friendId);
+
+        if (!existFriendShip) {
+            userStorage.removeFriend(userId, friendId);
+            eventService.addEvent(userId, friendId, EventType.FRIEND, EventOperation.REMOVE);
+        }
+
         log.info("Запрос на удаление друга выполнен: userId={}, friendId={}", userId, friendId);
         return UserMapper.toResponseDto(getStoredUserById(userId));
     }
-
 
     private void validateUser(User user) {
         if (user.getLogin() == null || user.getLogin().isBlank() || user.getLogin().contains(" ")) {

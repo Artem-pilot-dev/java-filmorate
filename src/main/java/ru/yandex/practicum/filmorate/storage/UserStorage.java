@@ -19,4 +19,7 @@ public interface UserStorage {
     void addFriend(Long userId, Long friendId);
 
     void removeFriend(Long userId, Long friendId);
+
+    boolean checkFriendshipExists(Long userId, Long friendId);
+
 }

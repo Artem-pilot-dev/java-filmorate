@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.service;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.dto.EventResponseDto;
 import ru.yandex.practicum.filmorate.mapper.EventMapper;
@@ -10,6 +11,7 @@ import ru.yandex.practicum.filmorate.storage.EventStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -18,14 +20,17 @@ public class EventService {
     private final EventStorage eventStorage;
     private final UserStorage userStorage;
 
-    public EventService(EventStorage eventStorage, UserStorage userStorage) {
+    public EventService(EventStorage eventStorage, @Qualifier("userDbStorage") UserStorage userStorage) {
         this.eventStorage = eventStorage;
         this.userStorage = userStorage;
     }
 
     public List<EventResponseDto> getFeedByUserId(Long userId) {
         userStorage.getUserById(userId);
-        return eventStorage.getFeedByUserId(userId).stream()
+        List<Event> userEvents = eventStorage.getFeedByUserId(userId);
+        if (userEvents.isEmpty())
+            return Collections.emptyList();
+        return userEvents.stream()
                 .map(EventMapper::toResponseDto)
                 .toList();
     }

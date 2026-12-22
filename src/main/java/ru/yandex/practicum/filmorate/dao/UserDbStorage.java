@@ -108,7 +108,6 @@ public class UserDbStorage implements UserStorage {
         if (deleteRows == 0) {
             throw new NotFoundException("Пользователь с ID " + userId + " не найден");
         }
-
     }
 
     @Override
@@ -189,4 +188,13 @@ public class UserDbStorage implements UserStorage {
         }, usersById.keySet().toArray());
     }
 
+    @Override
+    public boolean checkFriendshipExists(Long userId, Long friendId) {
+        String sqlCheckFriendship =
+                "SELECT COUNT(*) " +
+                        "FROM friendships " +
+                        "WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ";
+        Integer count = jdbc.queryForObject(sqlCheckFriendship, Integer.class, userId, friendId, userId, friendId);
+        return count > 0;
+    }
 }

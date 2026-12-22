@@ -73,4 +73,13 @@ public class InMemoryUserStorage implements UserStorage {
                 .orElse(0);
         return ++currentMaxId;
     }
+
+    @Override
+    public boolean checkFriendshipExists(Long userId, Long friendId) {
+        User user = users.get(userId);
+        if (user != null) {
+            return user.getFriends().contains(friendId);
+        }
+        return false;
+    }
 }
