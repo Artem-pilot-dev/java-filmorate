@@ -1,19 +1,17 @@
 package ru.yandex.practicum.filmorate.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dto.LikeStatusDto;
 import ru.yandex.practicum.filmorate.dto.ReviewRequestDto;
 import ru.yandex.practicum.filmorate.dto.ReviewResponseDto;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.mapper.ReviewMapper;
 import ru.yandex.practicum.filmorate.model.EventOperation;
 import ru.yandex.practicum.filmorate.model.EventType;
 import ru.yandex.practicum.filmorate.model.Review;
-import ru.yandex.practicum.filmorate.storage.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.ReviewStorage;
-import ru.yandex.practicum.filmorate.storage.UserStorage;
 import java.util.List;
 
 
@@ -21,17 +19,10 @@ import java.util.List;
 @Slf4j
 public class ReviewService {
     private final ReviewStorage reviewStorage;
-    private final UserStorage userStorage;
-    private final FilmStorage filmStorage;
     private final EventService eventService;
 
-    public ReviewService(ReviewStorage reviewStorage,
-                         @Qualifier("userDbStorage") UserStorage userStorage,
-                         @Qualifier("filmDbStorage") FilmStorage filmStorage,
-                         EventService eventService) {
+    public ReviewService(ReviewStorage reviewStorage, EventService eventService) {
         this.reviewStorage = reviewStorage;
-        this.userStorage = userStorage;
-        this.filmStorage = filmStorage;
         this.eventService = eventService;
     }
 
@@ -41,10 +32,9 @@ public class ReviewService {
     }
 
     public Review createReview(Long userId, Long filmId, String content, Boolean isPositive) {
-        //Check id
-        userStorage.getUserById(userId);
-        filmStorage.getFilmById(filmId);
-
+        if (userId <= 0 || filmId <= 0) {
+            throw new NotFoundException("Такого идентификатора user и film нет.");
+        }
         Review review = new Review();
         review.setUserId(userId);
         review.setFilmId(filmId);
@@ -83,10 +73,6 @@ public class ReviewService {
 
     @Transactional
     public LikeStatusDto addLikeDisLike(Long reviewId, Long userId, String voteType) {
-        //Check id
-        userStorage.getUserById(userId);
-        reviewStorage.getReviewById(reviewId);
-
         reviewStorage.addLikeDisLike(reviewId, userId, voteType);
         Review refreshed = reviewStorage.getReviewById(reviewId);
         log.info("After addLikeDisLike: reviewId={}, useful={}", reviewId, refreshed.getUseful());
@@ -96,8 +82,6 @@ public class ReviewService {
 
     @Transactional
     public LikeStatusDto removeLike(Long reviewId, Long userId) {
-        //Check id
-        userStorage.getUserById(userId);
         reviewStorage.getReviewById(reviewId);
         reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "LIKE");
 
@@ -108,10 +92,7 @@ public class ReviewService {
 
     @Transactional
     public LikeStatusDto removeDislike(Long reviewId, Long userId) {
-        //Check id
-        userStorage.getUserById(userId);
         reviewStorage.getReviewById(reviewId);
-
         reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "DISLIKE");
 
         Review refreshed = reviewStorage.getReviewById(reviewId);

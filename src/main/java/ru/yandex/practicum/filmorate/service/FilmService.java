@@ -12,6 +12,8 @@ import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.mapper.FilmMapper;
 import ru.yandex.practicum.filmorate.model.Director;
+import ru.yandex.practicum.filmorate.model.EventOperation;
+import ru.yandex.practicum.filmorate.model.EventType;
 import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.storage.DirectorStorage;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
@@ -27,17 +29,20 @@ public class FilmService {
     private final UserStorage userStorage;
     private final GenreDbStorage genreDBS;
     private final MpaDbStorage mpaDBS;
+    private final EventService eventService;
     private final DirectorStorage directorStorage;
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
                        @Qualifier("userDbStorage") UserStorage userStorage,
                        GenreDbStorage genreDBS,
                        MpaDbStorage mpaDBS,
-                       DirectorStorage directorStorage) {
+                       DirectorStorage directorStorage,
+                       EventService eventService) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
         this.genreDBS = genreDBS;
         this.mpaDBS = mpaDBS;
+        this.eventService = eventService;
         this.directorStorage = directorStorage;
     }
 
@@ -82,16 +87,28 @@ public class FilmService {
     }
 
     public FilmResponseDto addLike(Long filmId, Long userId) {
-        filmStorage.getFilmById(filmId);
+        Film film = getStorageFilmById(filmId);
         userStorage.getUserById(userId);
-        filmStorage.addLike(filmId, userId);
+        boolean added = filmStorage.addLike(filmId, userId);
+        if (added) {
+            eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.ADD);
+            log.info("Пользователь с id = {} добавил лайк  фильму {}", userId, film.getName());
+        } else {
+            log.debug("Лайк от пользователя {} уже существует к фильму {}", userId, film.getName());
+        }
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 
     public FilmResponseDto removeLike(Long filmId, Long userId) {
-        filmStorage.getFilmById(filmId);
+        Film film = getStorageFilmById(filmId);
         userStorage.getUserById(userId);
-        filmStorage.removeLike(filmId, userId);
+        boolean removed = filmStorage.removeLike(filmId, userId);
+        if (removed) {
+            eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.REMOVE);
+            log.info("Лайк пользователя c id = {} к фильму {} был удален", userId, film.getName());
+        } else {
+            log.debug("Такого лайка от пользователя с id = {} к фильму {} не было", userId, film.getName());
+        }
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 
