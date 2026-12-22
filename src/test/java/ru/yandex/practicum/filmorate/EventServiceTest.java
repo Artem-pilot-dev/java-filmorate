@@ -20,7 +20,6 @@ import ru.yandex.practicum.filmorate.model.Film;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.service.EventService;
 import ru.yandex.practicum.filmorate.service.FilmService;
-import ru.yandex.practicum.filmorate.storage.DirectorStorage;
 import ru.yandex.practicum.filmorate.storage.EventStorage;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
@@ -90,7 +89,6 @@ class EventServiceTest {
         List<EventResponseDto> events = eventService.getFeedByUserId(userId);
         assertThat(events).isEmpty();
     }
-
 
     @Test
     void shouldThrowNotFoundExceptionForNonExistingUser() {
