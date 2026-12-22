@@ -37,7 +37,7 @@ public class FilmControllerTest {
                 new GenreDbStorage(new JdbcTemplate()),
                 new MpaDbStorage(new JdbcTemplate()),
                 new DirectorDbStorage(new JdbcTemplate()),
-                new EventService(new EventDbStorage(new JdbcTemplate()))
+                new EventService(new EventDbStorage(new JdbcTemplate()), new InMemoryUserStorage())
         ));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dto = new FilmRequestDto();

@@ -28,8 +28,8 @@ public class UserControllerTest {
     @BeforeEach
     public void createUserControllerAndUser() {
         controller = new UserController(new UserService(new InMemoryUserStorage(),
-                new EventService(new EventDbStorage(new JdbcTemplate())))
-        );
+                new EventService(new EventDbStorage(new JdbcTemplate()), new InMemoryUserStorage())
+        ));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dtoUser = new UserRequestDto();
         dtoUser.setEmail("Lion@gmail.com");
