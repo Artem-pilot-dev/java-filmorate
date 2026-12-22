@@ -133,6 +133,7 @@ public class UserDbStorageTest {
     private int getUseful(Long reviewId) {
         return jdbc.queryForObject("SELECT COALESCE(useful, 0) FROM reviews WHERE id = ?", Integer.class, reviewId);
     }
+
     private Long insertReview(Long authorId) {
         jdbc.update(
                 "INSERT INTO films(name, release_date, duration) VALUES (?, ?, ?)",
