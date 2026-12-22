@@ -99,16 +99,37 @@ public class UserDbStorage implements UserStorage {
     }
 
     @Override
+    @Transactional
     public void deleteUser(Long userId) {
-        String sql = """
-                DELETE FROM users
-                WHERE id = ?
-                """;
-        int deleteRows = jdbc.update(sql, userId);
-        if (deleteRows == 0) {
-            throw new NotFoundException("Пользователь с ID " + userId + " не найден");
-        }
+        String sqlUserReview = "SELECT review_id FROM reviews_votes WHERE user_id = ?";
+        String sqlDeleteUser = "DELETE FROM users WHERE id = ?";
 
+        //собираем все отзывы пользователя
+        List<Long> reviewsId = jdbc.queryForList(sqlUserReview, Long.class, userId);
+
+        //удаляем пользователя
+        int deleteRows = jdbc.update(sqlDeleteUser, userId);
+        if (deleteRows == 0)
+            throw new NotFoundException("Пользователь с ID " + userId + " не найден");
+
+        //обновляем useful
+        String sqlUpdateUseful = """
+                 UPDATE reviews
+                 SET useful = (
+                    SELECT COALESCE(
+                        SUM(CASE
+                                WHEN vote_type = 'LIKE' THEN 1
+                                WHEN vote_type = 'DISLIKE' THEN -1
+                                ELSE 0
+                            END), 0)
+                    FROM reviews_votes
+                    WHERE review_id = ?
+                 )
+                 WHERE id = ?
+                 """;
+        for (Long reviewId : reviewsId) {
+            jdbc.update(sqlUpdateUseful, reviewId, reviewId);
+        }
     }
 
     @Override
