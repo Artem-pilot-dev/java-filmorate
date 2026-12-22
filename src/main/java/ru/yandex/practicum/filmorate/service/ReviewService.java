@@ -27,8 +27,8 @@ public class ReviewService {
 
     public ReviewService(ReviewStorage reviewStorage,
                          @Qualifier("userDbStorage") UserStorage userStorage,
-                         @Qualifier("filmDbStorage") FilmStorage filmStorage) {
-    public ReviewService(ReviewStorage reviewStorage, EventService eventService) {
+                         @Qualifier("filmDbStorage") FilmStorage filmStorage,
+                         EventService eventService) {
         this.reviewStorage = reviewStorage;
         this.userStorage = userStorage;
         this.filmStorage = filmStorage;

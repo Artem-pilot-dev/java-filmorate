@@ -95,7 +95,6 @@ public class UserService {
         return UserMapper.toResponseDto(getStoredUserById(userId));
     }
 
-
     private void validateUser(User user) {
         if (user.getLogin() == null || user.getLogin().isBlank() || user.getLogin().contains(" ")) {
             log.warn("Логин пользователя с id {} пустой или содержит пробелы", user.getId());
