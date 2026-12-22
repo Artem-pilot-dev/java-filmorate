@@ -192,8 +192,8 @@ public class UserDbStorage implements UserStorage {
     public boolean checkFriendshipExists(Long userId, Long friendId) {
         String sqlCheckFriendship =
                 "SELECT COUNT(*) " +
-                        "FROM friendships " +
-                        "WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ";
+                "FROM friendships " +
+                "WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ";
         Integer count = jdbc.queryForObject(sqlCheckFriendship, Integer.class, userId, friendId, userId, friendId);
         return count > 0;
     }

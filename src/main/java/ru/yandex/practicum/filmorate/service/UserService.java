@@ -96,7 +96,7 @@ public class UserService {
         getStoredUserById(friendId);
         boolean existFriendShip = userStorage.checkFriendshipExists(userId, friendId);
 
-        if (!existFriendShip) {
+        if (existFriendShip) {
             userStorage.removeFriend(userId, friendId);
             eventService.addEvent(userId, friendId, EventType.FRIEND, EventOperation.REMOVE);
         }
