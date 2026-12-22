@@ -107,4 +107,17 @@ public class InMemoryFilmStorage implements FilmStorage {
                 .anyMatch(director -> director.getName().toLowerCase()
                         .contains(pattern)))).sorted(comparator).toList();
     }
+
+    @Override
+    public List<Film> getPopularFilms(int count, Integer genreId, Integer year) {
+        return films.values().stream()
+                .filter(film -> genreId == null || film.getGenres().stream()
+                        .anyMatch(genre -> Objects.equals(genre.getId(), genreId)))
+                .filter(film -> year == null || (film.getReleaseDate() != null &&
+                        Objects.equals(film.getReleaseDate().getYear(), year)))
+                .sorted(Comparator.comparingInt((Film film) -> film.getLikes().size())
+                        .reversed()
+                        .thenComparingLong(Film::getId)).limit(count)
+                .toList();
+    }
 }
