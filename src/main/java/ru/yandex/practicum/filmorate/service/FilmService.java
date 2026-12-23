@@ -31,7 +31,9 @@ public class FilmService {
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
                        @Qualifier("userDbStorage") UserStorage userStorage,
-                       GenreDbStorage genreDBS, MpaDbStorage mpaDBS, DirectorStorage directorStorage) {
+                       GenreDbStorage genreDBS,
+                       MpaDbStorage mpaDBS,
+                       DirectorStorage directorStorage) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
         this.genreDBS = genreDBS;
@@ -80,26 +82,16 @@ public class FilmService {
     }
 
     public FilmResponseDto addLike(Long filmId, Long userId) {
-        Film film = getStorageFilmById(filmId);
+        filmStorage.getFilmById(filmId);
         userStorage.getUserById(userId);
-        boolean added = filmStorage.addLike(filmId, userId);
-        if (added) {
-            log.info("Пользователь с id = {} добавил лайк  фильму {}", userId, film.getName());
-        } else {
-            log.debug("Лайк от пользователя {} уже существует к фильму {}", userId, film.getName());
-        }
+        filmStorage.addLike(filmId, userId);
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 
     public FilmResponseDto removeLike(Long filmId, Long userId) {
-        Film film = getStorageFilmById(filmId);
+        filmStorage.getFilmById(filmId);
         userStorage.getUserById(userId);
-        boolean removed = filmStorage.removeLike(filmId, userId);
-        if (removed) {
-            log.info("Лайк пользователя c id = {} к фильму {} был удален", userId, film.getName());
-        } else {
-            log.debug("Такого лайка от пользователя с id = {} к фильму {} не было", userId, film.getName());
-        }
+        filmStorage.removeLike(filmId, userId);
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 

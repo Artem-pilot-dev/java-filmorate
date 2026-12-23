@@ -12,11 +12,10 @@ import ru.yandex.practicum.filmorate.dto.UserResponseDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.service.UserService;
 import ru.yandex.practicum.filmorate.storage.InMemoryUserStorage;
-
 import java.time.LocalDate;
 import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.*;
+
 
 public class UserControllerTest {
     private UserController controller;
@@ -25,7 +24,6 @@ public class UserControllerTest {
 
     @BeforeEach
     public void createUserControllerAndUser() {
-
         controller = new UserController(new UserService(new InMemoryUserStorage()));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dtoUser = new UserRequestDto();
