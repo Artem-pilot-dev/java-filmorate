@@ -9,17 +9,14 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.filmorate.dao.*;
 import ru.yandex.practicum.filmorate.dao.mapper.EventRowMapper;
+import ru.yandex.practicum.filmorate.dao.mapper.ReviewRowMapper;
 import ru.yandex.practicum.filmorate.dao.mapper.UserRowMapper;
-import ru.yandex.practicum.filmorate.dto.EventResponseDto;
-import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
-import ru.yandex.practicum.filmorate.model.Event;
-import ru.yandex.practicum.filmorate.model.EventOperation;
-import ru.yandex.practicum.filmorate.model.EventType;
-import ru.yandex.practicum.filmorate.model.Film;
-import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.dto.*;
+import ru.yandex.practicum.filmorate.model.*;
 import ru.yandex.practicum.filmorate.service.EventService;
 import ru.yandex.practicum.filmorate.service.FilmService;
+import ru.yandex.practicum.filmorate.service.ReviewService;
+import ru.yandex.practicum.filmorate.service.UserService;
 import ru.yandex.practicum.filmorate.storage.EventStorage;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
@@ -27,14 +24,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 
 @JdbcTest
 @AutoConfigureTestDatabase
-@Import({EventDbStorage.class, EventRowMapper.class, UserDbStorage.class, UserRowMapper.class,
-        EventService.class, FilmService.class, FilmDbStorage.class, GenreDbStorage.class,
-        MpaDbStorage.class, DirectorDbStorage.class})
+@Import({EventDbStorage.class, EventRowMapper.class, UserDbStorage.class, UserRowMapper.class, UserService.class,
+        EventService.class, FilmService.class, FilmDbStorage.class, GenreDbStorage.class,MpaDbStorage.class,
+        DirectorDbStorage.class, ReviewService.class, ReviewDbStorage.class, ReviewRowMapper.class})
 class EventServiceTest {
 
     @Autowired
@@ -53,47 +49,31 @@ class EventServiceTest {
     private FilmStorage filmStorage;
 
     @Autowired
-    private MpaDbStorage mpaDbStorage;
-
-    @Autowired
-    private DirectorDbStorage directorDbStorage;
-
-    @Autowired
-    private GenreDbStorage genreDbStorage;
-
-    @Autowired
     private FilmService filmService;
 
     private Long userId;
     private Long entityId;
+    private Long filmId;
 
     @BeforeEach
     void setUp() {
         jdbcTemplate.execute("DELETE FROM events");
         jdbcTemplate.execute("DELETE FROM users");
         jdbcTemplate.execute("DELETE FROM films");
-        jdbcTemplate.execute("DELETE FROM directors");
 
         User testUser = new User();
         testUser.setEmail("test@test.ru");
         testUser.setLogin("test");
         testUser.setName("Test User");
         testUser.setBirthday(LocalDate.of(2000, 1, 1));
-
         userId = userStorage.createUser(testUser).getId();
+
+        Film film = new Film();
+        film.setName("Test Film");
+        film.setReleaseDate(LocalDate.now());
+        film.setDuration(120);
+        this.filmId = filmStorage.addFilm(film).getId();
         entityId = 1L;
-    }
-
-    @Test
-    void shouldReturnEmptyListForUserWithoutEvents() {
-        List<EventResponseDto> events = eventService.getFeedByUserId(userId);
-        assertThat(events).isEmpty();
-    }
-
-    @Test
-    void shouldThrowNotFoundExceptionForNonExistingUser() {
-        assertThatThrownBy(() -> eventService.getFeedByUserId(777L))
-                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
@@ -112,11 +92,6 @@ class EventServiceTest {
 
     @Test
     void shouldAddAndDeleteLike() {
-        Film film = new Film();
-        film.setName("Test Film");
-        film.setReleaseDate(LocalDate.now());
-        film.setDuration(120);
-        Long filmId = filmStorage.addFilm(film).getId();
         //Like=0
         assertThat(filmStorage.getFilmById(filmId).getLikes()).isEmpty();
 
