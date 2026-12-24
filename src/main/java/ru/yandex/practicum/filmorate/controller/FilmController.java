@@ -65,11 +65,6 @@ public class FilmController {
         return ResponseEntity.ok(filmService.removeLike(id, userId));
     }
 
-    @GetMapping("/popular")
-    public ResponseEntity<List<FilmResponseDto>> getPopularFilms(@RequestParam(defaultValue = "10") int count) {
-        return ResponseEntity.ok(filmService.getPopularFilms(count));
-    }
-
     @GetMapping("/director/{directorId}")
     public ResponseEntity<List<FilmResponseDto>> getFilmsByDirector(@PathVariable Long directorId, @RequestParam String sortBy) {
         return ResponseEntity.ok().body(filmService.getFilmsByDirector(directorId, sortBy));
@@ -79,6 +74,13 @@ public class FilmController {
     public ResponseEntity<List<FilmResponseDto>> getCommonFilms(@RequestParam Long userId,
                                                                 @RequestParam Long friendId) {
         return ResponseEntity.ok(filmService.getCommonFilms(userId, friendId));
+    }
+
+    @GetMapping("/popular")
+    public ResponseEntity<List<FilmResponseDto>> getPopularFilms(@RequestParam(defaultValue = "10") int count,
+                                                                 @RequestParam(required = false) Integer genreId,
+                                                                 @RequestParam(required = false) Integer year) {
+        return ResponseEntity.ok(filmService.getPopularFilms(count, genreId, year));
     }
 
     @GetMapping("/search")

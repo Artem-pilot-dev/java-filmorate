@@ -18,7 +18,9 @@ import ru.yandex.practicum.filmorate.storage.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -93,19 +95,6 @@ public class FilmService {
         userStorage.getUserById(userId);
         filmStorage.removeLike(filmId, userId);
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
-    }
-
-    public List<FilmResponseDto> getPopularFilms(int count) {
-        log.debug("Запрошены популярные фильмы, count={}", count);
-        if (count <= 0) {
-            throw new ValidationException("count должен быть больше 0");
-        }
-        Comparator<Film> byLikes = Comparator.comparingInt(film -> film.getLikes().size());
-        return filmStorage.getAllFilms().stream()
-                .sorted(byLikes.reversed()).map(FilmMapper::toFilmResponseDto)
-                .limit(count)
-                .toList();
-
     }
 
     public List<FilmResponseDto> getCommonFilms(Long userId, Long friendId) {
@@ -185,5 +174,14 @@ public class FilmService {
                 .toList();
         log.debug("Найдено фильмов: {}", films.size());
         return films;
+    }
+
+    public List<FilmResponseDto> getPopularFilms(int count, Integer genreId, Integer year) {
+        log.debug("Запрошены популярные фильмы: count={}, genreId={}, year={}", count, genreId, year);
+        if (count <= 0) {
+            throw new ValidationException("Неверно указан параметр count.");
+        }
+        return filmStorage.getPopularFilms(count, genreId, year)
+                .stream().map(FilmMapper::toFilmResponseDto).toList();
     }
 }
