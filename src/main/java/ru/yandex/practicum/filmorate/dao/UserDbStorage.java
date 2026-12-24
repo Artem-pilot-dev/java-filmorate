@@ -205,14 +205,13 @@ public class UserDbStorage implements UserStorage {
 
     @Override
     public boolean checkFriendshipExists(Long userId, Long friendId) {
+        lockFriendshipUsers(userId, friendId);
         String sql = """
                 SELECT COUNT(*)
                 FROM friendships
                 WHERE sender_id = ? AND receiver_id = ?
                 """;
-
         Integer count = jdbc.queryForObject(sql, Integer.class, userId, friendId);
-
         return count != null && count > 0;
     }
 }
