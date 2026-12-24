@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.service;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dto.UserRequestDto;
 import ru.yandex.practicum.filmorate.dto.UserResponseDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
@@ -77,6 +78,7 @@ public class UserService {
                 .toList();
     }
 
+    @Transactional
     public UserResponseDto addFriend(Long userId, Long friendId) {
         getStoredUserById(userId);
         getStoredUserById(friendId);
@@ -91,6 +93,7 @@ public class UserService {
         return UserMapper.toResponseDto(getStoredUserById(userId));
     }
 
+    @Transactional
     public UserResponseDto removeFriend(Long userId, Long friendId) {
         getStoredUserById(userId);
         getStoredUserById(friendId);

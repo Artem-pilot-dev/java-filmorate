@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.service;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dao.GenreDbStorage;
 import ru.yandex.practicum.filmorate.dao.MpaDbStorage;
 import ru.yandex.practicum.filmorate.dto.FilmRequestDto;
@@ -88,6 +89,7 @@ public class FilmService {
                 .toList();
     }
 
+    @Transactional
     public FilmResponseDto addLike(Long filmId, Long userId) {
         Film film = getStorageFilmById(filmId);
         userStorage.getUserById(userId);
@@ -105,6 +107,7 @@ public class FilmService {
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 
+    @Transactional
     public FilmResponseDto removeLike(Long filmId, Long userId) {
         Film film = getStorageFilmById(filmId);
         userStorage.getUserById(userId);
