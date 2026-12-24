@@ -14,6 +14,7 @@ import ru.yandex.practicum.filmorate.dto.FilmRequestDto;
 import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.service.EventService;
 import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.time.LocalDate;
@@ -32,7 +33,9 @@ import static org.junit.jupiter.api.Assertions.*;
         UserDbStorage.class,
         GenreDbStorage.class,
         MpaDbStorage.class,
-        DirectorDbStorage.class
+        DirectorDbStorage.class,
+        EventDbStorage.class,
+        EventService.class
 })
 class FilmDirectorTest {
 

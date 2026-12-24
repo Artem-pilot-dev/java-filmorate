@@ -60,7 +60,7 @@ public class ReviewController {
 
     @PutMapping("/{id}/dislike/{userId}")
     public ResponseEntity<LikeStatusDto> dislikeReview(@PathVariable Long id, @PathVariable Long userId) {
-        LikeStatusDto status = reviewService.addLikeDisLike(id, userId,"DISLIKE");
+        LikeStatusDto status = reviewService.addLikeDisLike(id, userId, "DISLIKE");
         return ResponseEntity.ok(status);
     }
 

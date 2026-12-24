@@ -12,6 +12,7 @@ import ru.yandex.practicum.filmorate.controller.FilmController;
 import ru.yandex.practicum.filmorate.dao.*;
 import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.service.EventService;
 import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.util.List;
@@ -28,7 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         FilmController.class, FilmService.class,
         FilmDbStorage.class, UserDbStorage.class,
         DirectorDbStorage.class, GenreDbStorage.class,
-        MpaDbStorage.class
+        MpaDbStorage.class, EventDbStorage.class,
+        EventService.class
 })
 public class FilmSearchTest {
     @Autowired

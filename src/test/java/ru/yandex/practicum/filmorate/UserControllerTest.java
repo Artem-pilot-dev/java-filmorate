@@ -6,10 +6,13 @@ import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.filmorate.controller.UserController;
+import ru.yandex.practicum.filmorate.dao.EventDbStorage;
 import ru.yandex.practicum.filmorate.dto.UserRequestDto;
 import ru.yandex.practicum.filmorate.dto.UserResponseDto;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.service.EventService;
 import ru.yandex.practicum.filmorate.service.UserService;
 import ru.yandex.practicum.filmorate.storage.InMemoryUserStorage;
 import java.time.LocalDate;
@@ -24,7 +27,9 @@ public class UserControllerTest {
 
     @BeforeEach
     public void createUserControllerAndUser() {
-        controller = new UserController(new UserService(new InMemoryUserStorage()));
+        controller = new UserController(new UserService(new InMemoryUserStorage(),
+                new EventService(new EventDbStorage(new JdbcTemplate()), new InMemoryUserStorage())
+        ));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dtoUser = new UserRequestDto();
         dtoUser.setEmail("Lion@gmail.com");
@@ -143,5 +148,4 @@ public class UserControllerTest {
         Set<ConstraintViolation<UserRequestDto>> violations = validator.validate(dtoUser);
         assertFalse(violations.isEmpty());
     }
-
 }
