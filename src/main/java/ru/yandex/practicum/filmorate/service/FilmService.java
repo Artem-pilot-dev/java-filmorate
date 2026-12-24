@@ -91,13 +91,17 @@ public class FilmService {
     public FilmResponseDto addLike(Long filmId, Long userId) {
         Film film = getStorageFilmById(filmId);
         userStorage.getUserById(userId);
+
         boolean added = filmStorage.addLike(filmId, userId);
+
+        eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.ADD);
+
         if (added) {
-            eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.ADD);
-            log.info("Пользователь с id = {} добавил лайк  фильму {}", userId, film.getName());
+            log.info("Пользователь с id = {} добавил лайк фильму {}", userId, film.getName());
         } else {
             log.debug("Лайк от пользователя {} уже существует к фильму {}", userId, film.getName());
         }
+
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 
