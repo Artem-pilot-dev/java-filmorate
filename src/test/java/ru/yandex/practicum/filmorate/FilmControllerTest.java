@@ -32,7 +32,8 @@ public class FilmControllerTest {
         controller = new FilmController(new FilmService(new InMemoryFilmStorage(),
                 new InMemoryUserStorage(),
                 new GenreDbStorage(new JdbcTemplate()),
-                new MpaDbStorage(new JdbcTemplate()), new DirectorDbStorage(new JdbcTemplate())));
+                new MpaDbStorage(new JdbcTemplate()),
+                new DirectorDbStorage(new JdbcTemplate())));
         validator = Validation.buildDefaultValidatorFactory().getValidator();
         dto = new FilmRequestDto();
         dto.setName("Tiger");
@@ -115,5 +116,4 @@ public class FilmControllerTest {
         Set<ConstraintViolation<FilmRequestDto>> violations = validator.validate(dto);
         assertFalse(violations.isEmpty());
     }
-
 }
