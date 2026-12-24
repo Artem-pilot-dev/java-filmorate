@@ -3,6 +3,7 @@ package ru.yandex.practicum.filmorate.dao;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dao.mapper.ReviewRowMapper;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Review;
@@ -85,6 +86,7 @@ public class ReviewDbStorage implements ReviewStorage {
         return jdbc.query(sqlGetByIdReviews, reviewRowMapper, filmId, count);
     }
 
+    @Transactional
     @Override
     public void addLikeDisLike(Long reviewId, Long userId, String voteType) {
         lockReview(reviewId);
@@ -99,6 +101,7 @@ public class ReviewDbStorage implements ReviewStorage {
         recalculateUseful(reviewId);
     }
 
+    @Transactional
     @Override
     public void removeVoteAndAdjustUsefulByType(Long reviewId, Long userId, String expectedVoteType) {
         lockReview(reviewId);
@@ -131,7 +134,7 @@ public class ReviewDbStorage implements ReviewStorage {
     private void recalculateUseful(Long reviewId) {
         String sql = """
                 UPDATE reviews
-                SET useful = (SELECT COALESCE(SUM(CASE WHEN vote_type = 'LIKE' THEN 1 
+                SET useful = (SELECT COALESCE(SUM(CASE WHEN vote_type = 'LIKE' THEN 1
                 WHEN vote_type = 'DISLIKE' THEN -1 ELSE 0 END), 0) FROM reviews_votes
                 WHERE review_id = ?)
                 WHERE id = ?
