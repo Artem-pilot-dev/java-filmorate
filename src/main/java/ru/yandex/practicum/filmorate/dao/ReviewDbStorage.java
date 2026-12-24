@@ -9,6 +9,7 @@ import ru.yandex.practicum.filmorate.model.Review;
 import ru.yandex.practicum.filmorate.storage.ReviewStorage;
 import org.springframework.jdbc.core.JdbcTemplate;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
+
 import java.sql.PreparedStatement;
 import java.util.List;
 
@@ -26,7 +27,7 @@ public class ReviewDbStorage implements ReviewStorage {
     public Review createReview(Review review) {
         String sql =
                 "INSERT INTO reviews (user_id, film_id, content, is_positive, useful) " +
-                "VALUES (?, ?, ?, ?, ?) ";
+                        "VALUES (?, ?, ?, ?, ?) ";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
@@ -48,8 +49,8 @@ public class ReviewDbStorage implements ReviewStorage {
     public Review getReviewById(Long reviewId) {
         String sql =
                 "SELECT id, user_id, film_id, content, is_positive, useful, review_time " +
-                "FROM reviews " +
-                "WHERE id = ? ";
+                        "FROM reviews " +
+                        "WHERE id = ? ";
         return jdbc.query(sql, reviewRowMapper, reviewId)
                 .stream().findFirst()
                 .orElseThrow(() -> new NotFoundException("Отзыв с ID " + reviewId + " не найден"));
@@ -86,38 +87,56 @@ public class ReviewDbStorage implements ReviewStorage {
 
     @Override
     public void addLikeDisLike(Long reviewId, Long userId, String voteType) {
-        String sqlInsertVote =
-                "MERGE INTO reviews_votes (review_id, user_id, vote_type) " +
-                "KEY (review_id, user_id) " +
-                "VALUES (?, ?, ?)";
-        jdbc.update(sqlInsertVote, reviewId, userId, voteType);
+        lockReview(reviewId);
 
-        String updateUsefulSql =
-                "UPDATE reviews " +
-                "SET useful = (SELECT COALESCE(SUM(CASE WHEN vote_type = 'LIKE' THEN 1 ELSE -1 END), 0) " +
-                              "FROM reviews_votes " +
-                              "WHERE review_id = ?) " +
-                "WHERE id = ?";
-        jdbc.update(updateUsefulSql, reviewId, reviewId);
+        String sql = """
+                MERGE INTO reviews_votes (review_id, user_id, vote_type)
+                KEY (review_id, user_id)
+                VALUES (?, ?, ?)
+                """;
+
+        jdbc.update(sql, reviewId, userId, voteType);
+        recalculateUseful(reviewId);
     }
 
     @Override
     public void removeVoteAndAdjustUsefulByType(Long reviewId, Long userId, String expectedVoteType) {
-        String sqlSelect = "SELECT vote_type FROM reviews_votes WHERE review_id = ? AND user_id = ?";
-        List<String> votes = jdbc.queryForList(sqlSelect, String.class, reviewId, userId);
+        lockReview(reviewId);
 
-        if (votes.isEmpty())
-            return;
+        String sql = """
+                DELETE FROM reviews_votes
+                WHERE review_id = ?
+                AND user_id = ?
+                AND vote_type = ?
+                """;
 
-        String currentVoteType = votes.getFirst();
-        if (!currentVoteType.equals(expectedVoteType))
-            return;
+        int deleted = jdbc.update(sql, reviewId, userId, expectedVoteType);
 
-        String sqlDelete = "DELETE FROM reviews_votes WHERE review_id = ? AND user_id = ?";
-        jdbc.update(sqlDelete, reviewId, userId);
+        if (deleted > 0) {
+            recalculateUseful(reviewId);
+        }
+    }
 
-        int number = currentVoteType.equals("LIKE") ? -1 : 1;
-        String sqlUpdate = "UPDATE reviews SET useful = useful + ? WHERE id = ?";
-        jdbc.update(sqlUpdate, number, reviewId);
+    private void lockReview(Long reviewId) {
+        String sql = """
+                SELECT id FROM reviews
+                WHERE id = ?
+                FOR UPDATE
+                """;
+        if (jdbc.queryForList(sql, Long.class, reviewId).isEmpty()) {
+            throw new NotFoundException("Отзыв с ID " + reviewId + " не найден");
+        }
+    }
+
+    private void recalculateUseful(Long reviewId) {
+        String sql = """
+                UPDATE reviews
+                SET useful = (SELECT COALESCE(SUM(CASE WHEN vote_type = 'LIKE' THEN 1 
+                WHEN vote_type = 'DISLIKE' THEN -1 ELSE 0 END), 0) FROM reviews_votes
+                WHERE review_id = ?)
+                WHERE id = ?
+                """;
+
+        jdbc.update(sql, reviewId, reviewId);
     }
 }

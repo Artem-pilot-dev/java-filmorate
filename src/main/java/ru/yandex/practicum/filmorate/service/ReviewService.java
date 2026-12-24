@@ -105,7 +105,6 @@ public class ReviewService {
         reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "LIKE");
 
         Review refreshed = reviewStorage.getReviewById(reviewId);
-        eventService.addEvent(userId, reviewId, EventType.LIKE, EventOperation.REMOVE);
         return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
     }
 
@@ -118,7 +117,6 @@ public class ReviewService {
         reviewStorage.removeVoteAndAdjustUsefulByType(reviewId, userId, "DISLIKE");
 
         Review refreshed = reviewStorage.getReviewById(reviewId);
-        eventService.addEvent(userId, reviewId, EventType.LIKE, EventOperation.REMOVE);
         return new LikeStatusDto(refreshed.getId(), userId, refreshed.getUseful());
     }
 }

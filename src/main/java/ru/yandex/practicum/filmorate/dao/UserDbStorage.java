@@ -113,13 +113,13 @@ public class UserDbStorage implements UserStorage {
         }
 
         String sqlUpdateUseful = """
-            UPDATE reviews
-            SET useful = (SELECT COALESCE(SUM(CASE
-                        WHEN vote_type = 'LIKE' THEN 1
-                        WHEN vote_type = 'DISLIKE' THEN -1
-                        ELSE 0 END), 0)
-                FROM reviews_votes
-                WHERE review_id = ?)WHERE id = ?""";
+                UPDATE reviews
+                SET useful = (SELECT COALESCE(SUM(CASE
+                            WHEN vote_type = 'LIKE' THEN 1
+                            WHEN vote_type = 'DISLIKE' THEN -1
+                            ELSE 0 END), 0)
+                    FROM reviews_votes
+                    WHERE review_id = ?)WHERE id = ?""";
         for (Long reviewId : reviewsId) {
             jdbc.update(sqlUpdateUseful, reviewId, reviewId);
         }
@@ -205,11 +205,14 @@ public class UserDbStorage implements UserStorage {
 
     @Override
     public boolean checkFriendshipExists(Long userId, Long friendId) {
-        String sqlCheckFriendship =
-                "SELECT COUNT(*) " +
-                "FROM friendships " +
-                "WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?) ";
-        Integer count = jdbc.queryForObject(sqlCheckFriendship, Integer.class, userId, friendId, userId, friendId);
-        return count > 0;
+        String sql = """
+                SELECT COUNT(*)
+                FROM friendships
+                WHERE sender_id = ? AND receiver_id = ?
+                """;
+
+        Integer count = jdbc.queryForObject(sql, Integer.class, userId, friendId);
+
+        return count != null && count > 0;
     }
 }
