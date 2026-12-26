@@ -26,4 +26,5 @@ public class Film {
     private Set<Long> likes = new HashSet<>();
     private Mpa mpa;
     private List<Genre> genres = new ArrayList<>();
+    private Set<Director> directors = new HashSet<>();
 }

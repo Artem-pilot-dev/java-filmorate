@@ -3,19 +3,24 @@ package ru.yandex.practicum.filmorate.service;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.filmorate.dao.GenreDbStorage;
 import ru.yandex.practicum.filmorate.dao.MpaDbStorage;
 import ru.yandex.practicum.filmorate.dto.FilmRequestDto;
 import ru.yandex.practicum.filmorate.dto.FilmResponseDto;
 import ru.yandex.practicum.filmorate.dto.GenreRequestDto;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.mapper.FilmMapper;
+import ru.yandex.practicum.filmorate.model.Director;
+import ru.yandex.practicum.filmorate.model.EventOperation;
+import ru.yandex.practicum.filmorate.model.EventType;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.storage.DirectorStorage;
 import ru.yandex.practicum.filmorate.storage.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.UserStorage;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,22 +32,28 @@ public class FilmService {
     private final UserStorage userStorage;
     private final GenreDbStorage genreDBS;
     private final MpaDbStorage mpaDBS;
+    private final EventService eventService;
+    private final DirectorStorage directorStorage;
 
     public FilmService(@Qualifier("filmDbStorage") FilmStorage filmStorage,
                        @Qualifier("userDbStorage") UserStorage userStorage,
                        GenreDbStorage genreDBS,
-                       MpaDbStorage mpaDBS) {
+                       MpaDbStorage mpaDBS,
+                       DirectorStorage directorStorage,
+                       EventService eventService) {
         this.filmStorage = filmStorage;
         this.userStorage = userStorage;
         this.genreDBS = genreDBS;
         this.mpaDBS = mpaDBS;
-
+        this.eventService = eventService;
+        this.directorStorage = directorStorage;
     }
 
     public FilmResponseDto addFilm(FilmRequestDto dto) {
         Film film = FilmMapper.toFilm(dto);
         validateFilm(film);
         fillMpaAndGenres(film, dto);
+        validateDirectors(film);
         Film savedFilm = filmStorage.addFilm(film);
         return FilmMapper.toFilmResponseDto(savedFilm);
     }
@@ -51,8 +62,14 @@ public class FilmService {
         Film film = FilmMapper.toFilm(dto);
         validateFilm(film);
         fillMpaAndGenres(film, dto);
+        validateDirectors(film);
         Film updatedFilm = filmStorage.updateFilm(film);
         return FilmMapper.toFilmResponseDto(updatedFilm);
+    }
+
+    public void deleteFilm(Long filmId) {
+        filmStorage.deleteFilm(filmId);
+        log.info("Удалён фильм с id={}", filmId);
     }
 
     private Film getStorageFilmById(Long filmId) {
@@ -72,23 +89,31 @@ public class FilmService {
                 .toList();
     }
 
+    @Transactional
     public FilmResponseDto addLike(Long filmId, Long userId) {
         Film film = getStorageFilmById(filmId);
         userStorage.getUserById(userId);
+
         boolean added = filmStorage.addLike(filmId, userId);
+
+        eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.ADD);
+
         if (added) {
-            log.info("Пользователь с id = {} добавил лайк  фильму {}", userId, film.getName());
+            log.info("Пользователь с id = {} добавил лайк фильму {}", userId, film.getName());
         } else {
             log.debug("Лайк от пользователя {} уже существует к фильму {}", userId, film.getName());
         }
+
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 
+    @Transactional
     public FilmResponseDto removeLike(Long filmId, Long userId) {
         Film film = getStorageFilmById(filmId);
         userStorage.getUserById(userId);
         boolean removed = filmStorage.removeLike(filmId, userId);
         if (removed) {
+            eventService.addEvent(userId, filmId, EventType.LIKE, EventOperation.REMOVE);
             log.info("Лайк пользователя c id = {} к фильму {} был удален", userId, film.getName());
         } else {
             log.debug("Такого лайка от пользователя с id = {} к фильму {} не было", userId, film.getName());
@@ -96,17 +121,13 @@ public class FilmService {
         return FilmMapper.toFilmResponseDto(getStorageFilmById(filmId));
     }
 
-    public List<FilmResponseDto> getPopularFilms(int count) {
-        log.debug("Запрошены популярные фильмы, count={}", count);
-        if (count <= 0) {
-            throw new ValidationException("count должен быть больше 0");
-        }
-        Comparator<Film> byLikes = Comparator.comparingInt(film -> film.getLikes().size());
-        return filmStorage.getAllFilms().stream()
-                .sorted(byLikes.reversed()).map(FilmMapper::toFilmResponseDto)
-                .limit(count)
+    public List<FilmResponseDto> getCommonFilms(Long userId, Long friendId) {
+        log.debug("Запрошены общие фильмы пользователей userId={} и friendId={}", userId, friendId);
+        userStorage.getUserById(userId);
+        userStorage.getUserById(friendId);
+        return filmStorage.getCommonFilms(userId, friendId).stream()
+                .map(FilmMapper::toFilmResponseDto)
                 .toList();
-
     }
 
     private void validateFilm(Film film) {
@@ -137,5 +158,62 @@ public class FilmService {
                 }
             }
         }
+    }
+
+    private void validateDirectors(Film film) {
+        for (Director director : film.getDirectors()) {
+            directorStorage.getDirectorById(director.getId())
+                    .orElseThrow(() -> new NotFoundException("Режиссер с id " + director.getId() + " отсутствует"));
+        }
+    }
+
+    public List<FilmResponseDto> getFilmsByDirector(Long directorId, String sortBy) {
+        directorStorage.getDirectorById(directorId)
+                .orElseThrow(() -> new NotFoundException("Режиссер с id " + directorId + " не найден"));
+
+        if (!"year".equals(sortBy) && !"likes".equals(sortBy)) {
+            throw new ValidationException("Неизвестный способ сортировки: " + sortBy);
+        }
+
+        List<Film> films = filmStorage.getFilmsByDirector(directorId, sortBy);
+        return films.stream().map(FilmMapper::toFilmResponseDto).toList();
+    }
+
+    public List<FilmResponseDto> searchFilmsByDirectorOrTitle(String query, Set<String> by) {
+        log.debug("Поиск фильмов: query={}, by={}", query, by);
+        Set<String> allowedBy = Set.of("title", "director");
+
+        if (by == null || by.isEmpty()) {
+            throw new ValidationException("Критерии поиска не указаны");
+        }
+        if (query == null || query.isBlank()) {
+            throw new ValidationException("Поисковый запрос не указан");
+        }
+        if (!allowedBy.containsAll(by)) {
+            throw new ValidationException("Недопустимые критерии поиска");
+        }
+        List<FilmResponseDto> films = filmStorage.searchFilmsByDirectorOrTitle(query, by)
+                .stream()
+                .map(FilmMapper::toFilmResponseDto)
+                .toList();
+        log.debug("Найдено фильмов: {}", films.size());
+        return films;
+    }
+
+    public List<FilmResponseDto> getPopularFilms(int count, Integer genreId, Integer year) {
+        log.debug("Запрошены популярные фильмы: count={}, genreId={}, year={}", count, genreId, year);
+        if (count <= 0) {
+            throw new ValidationException("Неверно указан параметр count.");
+        }
+        return filmStorage.getPopularFilms(count, genreId, year)
+                .stream().map(FilmMapper::toFilmResponseDto).toList();
+    }
+
+    public List<FilmResponseDto> getRecommendations(Long userId) {
+        log.debug("Запрошены рекомендации для пользователя id={}", userId);
+
+        userStorage.getUserById(userId);
+
+        return filmStorage.getRecommendations(userId).stream().map(FilmMapper::toFilmResponseDto).toList();
     }
 }
