@@ -120,4 +120,43 @@ public class InMemoryFilmStorage implements FilmStorage {
                         .thenComparingLong(Film::getId)).limit(count)
                 .toList();
     }
+
+    @Override
+    public List<Film> getRecommendations(Long userId) {
+        Map<Long, Integer> commonLikes = new HashMap<>();
+
+        for (Film film : films.values()) {
+            if (film.getLikes().contains(userId)) {
+                for (Long otherUserId : film.getLikes()) {
+                    if (!Objects.equals(userId, otherUserId)) {
+                        commonLikes.merge(otherUserId, 1, Integer::sum);
+                    }
+                }
+            }
+        }
+
+        Long bestUserId = null;
+        int maxCommonLikes = 0;
+
+        for (Map.Entry<Long, Integer> entry : commonLikes.entrySet()) {
+            if (entry.getValue() > maxCommonLikes
+                    || (entry.getValue() == maxCommonLikes
+                    && entry.getKey() < bestUserId)) {
+                bestUserId = entry.getKey();
+                maxCommonLikes = entry.getValue();
+            }
+        }
+
+        if (bestUserId == null) {
+            return List.of();
+        }
+
+        Long similarUserId = bestUserId;
+
+        return films.values().stream()
+                .filter(film -> film.getLikes().contains(similarUserId))
+                .filter(film -> !film.getLikes().contains(userId))
+                .sorted(Comparator.comparingLong(Film::getId))
+                .toList();
+    }
 }

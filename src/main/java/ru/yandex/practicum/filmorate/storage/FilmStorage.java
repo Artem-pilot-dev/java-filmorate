@@ -28,4 +28,6 @@ public interface FilmStorage {
     List<Film> searchFilmsByDirectorOrTitle(String query, Set<String> by);
 
     List<Film> getPopularFilms(int count, Integer genreId, Integer year);
+
+    List<Film> getRecommendations(Long userId);
 }

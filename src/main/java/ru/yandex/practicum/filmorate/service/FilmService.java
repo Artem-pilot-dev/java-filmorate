@@ -208,4 +208,12 @@ public class FilmService {
         return filmStorage.getPopularFilms(count, genreId, year)
                 .stream().map(FilmMapper::toFilmResponseDto).toList();
     }
+
+    public List<FilmResponseDto> getRecommendations(Long userId) {
+        log.debug("Запрошены рекомендации для пользователя id={}", userId);
+
+        userStorage.getUserById(userId);
+
+        return filmStorage.getRecommendations(userId).stream().map(FilmMapper::toFilmResponseDto).toList();
+    }
 }
