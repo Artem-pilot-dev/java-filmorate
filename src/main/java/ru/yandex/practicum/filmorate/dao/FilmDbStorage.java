@@ -356,4 +356,38 @@ public class FilmDbStorage implements FilmStorage {
         loadDirectors(films);
         return films;
     }
+
+    @Override
+    public List<Film> getRecommendations(Long userId) {
+        String sql = """
+            SELECT f.id, f.name, f.description,
+                   f.release_date, f.duration,
+                   f.rating_id, r.code AS rating_code
+            FROM films AS f
+            LEFT JOIN ratings r ON f.rating_id = r.id
+            JOIN film_likes fl ON f.id = fl.id_film
+            WHERE fl.id_user = (
+                SELECT other.id_user
+                FROM film_likes mine
+                JOIN film_likes other
+                    ON mine.id_film = other.id_film
+                WHERE mine.id_user = ?
+                    AND other.id_user <> mine.id_user
+                GROUP BY other.id_user
+                ORDER BY COUNT(*) DESC, other.id_user ASC
+                LIMIT 1)
+            AND NOT EXISTS (
+                SELECT 1
+                FROM film_likes own
+                WHERE own.id_film = f.id
+                    AND own.id_user = ?)
+            ORDER BY f.id
+            """;
+
+        List<Film> films = jdbc.query(sql, FILM_ROW_MAPPER, userId, userId);
+        loadGenres(films);
+        loadLikes(films);
+        loadDirectors(films);
+        return films;
+    }
 }
